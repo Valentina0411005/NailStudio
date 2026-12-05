@@ -1,0 +1,36 @@
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #382f32;
+  background: #fffaf9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #fffaf9;
+}
+
+a {
+  color: inherit;
+}
+
+.brand-mark {
+  color: #a74b61;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.page-shell {
+  min-height: 100vh;
+}
+
+.welcome-panel {
+  border: 1px solid #f1dfe2;
+  border-radius: 1rem;
+  background: #fff;
+}
