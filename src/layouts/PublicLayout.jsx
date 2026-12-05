@@ -1,21 +1,27 @@
-import { Link, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { StoreFooter } from '../components/StoreFooter.jsx'
+import { StoreHeader } from '../components/StoreHeader.jsx'
 
 export function PublicLayout() {
+  const location = useLocation()
+
+  useEffect(() => {
+    if (location.hash) {
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+  }, [location.hash, location.pathname])
+
   return (
     <div className="page-shell">
-      <header className="border-bottom bg-white">
-        <nav className="container navbar navbar-expand py-3" aria-label="Navegación principal">
-          <Link className="navbar-brand brand-mark" to="/">
-            NailStudio
-          </Link>
-          <Link className="btn btn-outline-secondary btn-sm ms-auto" to="/admin">
-            Administración
-          </Link>
-        </nav>
-      </header>
-      <main className="container py-5">
+      <StoreHeader />
+      <main>
         <Outlet />
       </main>
+      <StoreFooter />
     </div>
   )
 }

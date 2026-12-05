@@ -19,6 +19,8 @@ npm run lint
 
 React Router DOM prepara `/` para la tienda pública y `/admin` como punto inicial del área administrativa.
 
+El layout público incluye navegación adaptable, accesos a inicio de sesión y carrito (sin autenticación ni persistencia), y un footer con información demostrativa. Las URLs de redes sociales se pueden configurar con `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL` y `VITE_TIKTOK_URL`.
+
 ## Capas y decisiones de datos
 
 - `src/pages`, `src/components` y `src/layouts`: presentación y organización de tienda/admin.

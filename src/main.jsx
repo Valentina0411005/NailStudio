@@ -6,6 +6,8 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import { CartProvider } from './contexts/CartContext.jsx'
 import App from './App.jsx'
 import './styles/global.css'
+import './styles/store.css'
+import './styles/admin.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
