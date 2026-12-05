@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useAsyncData(loadData) {
+  const [reloadToken, setReloadToken] = useState(0)
   const [state, setState] = useState({
     data: null,
     isLoading: true,
@@ -26,7 +27,8 @@ export function useAsyncData(loadData) {
     return () => {
       active = false
     }
-  }, [loadData])
+  }, [loadData, reloadToken])
 
-  return state
+  const reload = useCallback(() => setReloadToken((token) => token + 1), [])
+  return { ...state, reload }
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
-import { Alert } from './ui/Alert.jsx'
 import { Button } from './ui/Button.jsx'
 import { Modal } from './ui/Modal.jsx'
+import { formatCurrency } from '../utils/formatCurrency.js'
 
 const navigationItems = [
   { label: 'Inicio', to: '/' },
@@ -18,7 +18,7 @@ const navigationItems = [
 export function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDialog, setActiveDialog] = useState(null)
-  const { items } = useCart()
+  const { items, removeItem, subtotal, discount, total } = useCart()
   const cartCount = items.length
   const closeDialog = () => setActiveDialog(null)
 
@@ -36,20 +36,17 @@ export function StoreHeader() {
 
   const renderActions = () => (
     <div className="store-header-actions">
-      <Button
-        className="header-login-button"
-        variant="outline-brand"
-        onClick={() => {
-          setMenuOpen(false)
-          setActiveDialog('login')
-        }}
+      <Link
+        className="btn btn-outline-brand studio-button header-login-button"
+        onClick={() => setMenuOpen(false)}
+        to="/account/login"
       >
         Iniciar sesión
-      </Button>
+      </Link>
       <Button
         className="header-cart-button"
         variant="soft-brand"
-        aria-label={`Abrir carrito, ${cartCount} artículos`}
+        aria-label={`Abrir carrito, ${cartCount} ${cartCount === 1 ? 'artículo' : 'artículos'}`}
         onClick={() => {
           setMenuOpen(false)
           setActiveDialog('cart')
@@ -100,31 +97,49 @@ export function StoreHeader() {
       </header>
 
       <Modal
-        open={activeDialog === 'login'}
-        title="Iniciar sesión"
-        onClose={closeDialog}
-      >
-        <Alert variant="light">
-          El acceso estará disponible cuando se definan el flujo de autenticación y su conexión con el backend.
-        </Alert>
-      </Modal>
-
-      <Modal
         open={activeDialog === 'cart'}
         title={`Tu carrito (${cartCount})`}
         onClose={closeDialog}
       >
         {items.length === 0 ? (
-          <p className="mb-0">Tu carrito está vacío por ahora.</p>
+          <div className="cart-modal-empty">
+            <p>Tu carrito está vacío por ahora.</p>
+            <Link className="btn btn-outline-brand studio-button" onClick={closeDialog} to="/services">
+              Explorar servicios
+            </Link>
+          </div>
         ) : (
-          <ul className="cart-preview-list">
-            {items.map((item) => (
-              <li key={item.id}>
-                <span>{item.name}<small className="d-block text-secondary">{item.durationMinutes} min</small></span>
-                <span className="text-secondary">{item.price.toLocaleString('es-CL')} CLP</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="cart-preview-list">
+              {items.map((item) => (
+                <li key={item.id}>
+                  <span>{item.name}<small className="d-block text-secondary">{item.durationMinutes} min</small></span>
+                  <span className="cart-preview-price">{formatCurrency(item.price)}</span>
+                  <Button
+                    aria-label={`Quitar ${item.name} del carrito`}
+                    className="cart-preview-remove"
+                    variant="outline-brand"
+                    onClick={() => removeItem(item.id)}
+                  >
+                    Quitar
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <dl className="cart-modal-totals">
+              <div><dt>Subtotal</dt><dd>{formatCurrency(subtotal)}</dd></div>
+              <div><dt>Descuento demostrativo</dt><dd>-{formatCurrency(discount)}</dd></div>
+              <div><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
+            </dl>
+            <div className="cart-modal-actions">
+              <Link className="btn btn-outline-brand studio-button" onClick={closeDialog} to="/cart">
+                Ver carrito
+              </Link>
+              <Link className="btn btn-brand studio-button" onClick={closeDialog} to="/checkout">
+                Continuar
+              </Link>
+            </div>
+          </>
         )}
       </Modal>
     </>

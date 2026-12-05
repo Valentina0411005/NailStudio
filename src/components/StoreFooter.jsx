@@ -7,6 +7,7 @@ const footerLinks = [
   { label: 'Nosotros', to: '/about' },
   { label: 'Blog', to: '/blog' },
   { label: 'Contacto', to: '/contact' },
+  { label: 'Perfil de cliente (demo)', to: '/account/profile' },
 ]
 const currentYear = new Date().getFullYear()
 

@@ -1,0 +1,74 @@
+import { Link } from 'react-router-dom'
+import { EmptyState } from '../../components/EmptyState.jsx'
+import { OrderSummary } from '../../components/OrderSummary.jsx'
+import { StorePageHeading } from '../../components/StorePageHeading.jsx'
+import { useCart } from '../../hooks/useCart.js'
+
+export function CartPage() {
+  const {
+    items,
+    subtotal,
+    discount,
+    total,
+    demoDiscountApplied,
+    setDemoDiscount,
+    removeItem,
+    clearCart,
+  } = useCart()
+
+  return (
+    <div className="content-container store-page-content">
+      <StorePageHeading
+        eyebrow="Tu selección"
+        title="Carrito de servicios"
+        description="Elige los servicios que quieres incluir en una solicitud de reserva demostrativa."
+      />
+      {items.length === 0 ? (
+        <EmptyState
+          title="Tu carrito está vacío"
+          message="Explora el catálogo y selecciona los servicios que te interesan."
+          linkTo="/services"
+          linkLabel="Ver servicios"
+        />
+      ) : (
+        <div className="row g-4 cart-page-layout">
+          <div className="col-lg-7">
+            <OrderSummary
+              discount={discount}
+              items={items}
+              onRemove={removeItem}
+              subtotal={subtotal}
+              title={`Servicios seleccionados (${items.length})`}
+              total={total}
+            />
+            <div className="cart-demo-discount">
+              <label htmlFor="demo-discount">
+                <input
+                  checked={demoDiscountApplied}
+                  id="demo-discount"
+                  onChange={(event) => setDemoDiscount(event.target.checked)}
+                  type="checkbox"
+                />
+                <span>Aplicar descuento demostrativo del 10%</span>
+              </label>
+              <p>Este descuento solo ilustra el desglose y no representa una promoción vigente.</p>
+            </div>
+          </div>
+          <aside className="col-lg-5">
+            <div className="cart-next-steps">
+              <h2>¿Continuamos?</h2>
+              <p>En el siguiente paso podrás indicar tus datos y una preferencia de fecha y hora.</p>
+              <Link className="btn btn-brand studio-button w-100" to="/checkout">
+                Continuar a la solicitud
+              </Link>
+              <Link className="cart-secondary-link" to="/services">Seguir explorando servicios</Link>
+              <button className="cart-clear-button" onClick={clearCart} type="button">
+                Vaciar carrito
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  )
+}

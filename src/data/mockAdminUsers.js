@@ -1,0 +1,38 @@
+export const mockAdminUsers = [
+  {
+    id: 'user-admin-demo',
+    name: 'Administración Demo',
+    email: 'admin@nailstudio.example',
+    phone: '+56 9 0000 0000',
+    role: 'administrator',
+    status: 'Activo',
+    createdAt: '2026-01-10',
+  },
+  {
+    id: 'user-seller-demo',
+    name: 'Vendedora Demo',
+    email: 'ventas@nailstudio.example',
+    phone: '+56 9 0000 0001',
+    role: 'seller',
+    status: 'Activo',
+    createdAt: '2026-01-12',
+  },
+  {
+    id: 'user-customer-demo',
+    name: 'Cliente Demo',
+    email: 'cliente@nailstudio.example',
+    phone: '+56 9 0000 0002',
+    role: 'customer',
+    status: 'Activo',
+    createdAt: '2026-01-15',
+  },
+  {
+    id: 'user-customer-two',
+    name: 'Camila Ejemplo',
+    email: 'camila@nailstudio.example',
+    phone: '+56 9 0000 0003',
+    role: 'customer',
+    status: 'Inactivo',
+    createdAt: '2026-02-01',
+  },
+]

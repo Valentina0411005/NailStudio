@@ -1,33 +1,53 @@
 import { useMemo, useReducer } from 'react'
 import { CartContext } from './cartContext.js'
+import { calculateCartTotals } from '../utils/cartTotals.js'
 
-function cartReducer(items, action) {
+const initialCartState = {
+  items: [],
+  demoDiscountApplied: false,
+}
+
+function cartReducer(state, action) {
   switch (action.type) {
     case 'add': {
-      if (items.some((item) => item.id === action.item.id)) {
-        return items
+      if (state.items.some((item) => item.id === action.item.id)) {
+        return state
       }
-      return [...items, { ...action.item, features: [...(action.item.features || [])] }]
+      return {
+        ...state,
+        items: [...state.items, { ...action.item, features: [...(action.item.features || [])] }],
+      }
     }
     case 'remove':
-      return items.filter((item) => item.id !== action.id)
+      return {
+        ...state,
+        items: state.items.filter((item) => item.id !== action.id),
+        demoDiscountApplied: state.items.length > 1 && state.demoDiscountApplied,
+      }
     case 'clear':
-      return []
+      return initialCartState
+    case 'set-demo-discount':
+      return { ...state, demoDiscountApplied: Boolean(action.applied) && state.items.length > 0 }
     default:
-      return items
+      return state
   }
 }
 
 export function CartProvider({ children }) {
-  const [items, dispatch] = useReducer(cartReducer, [])
+  const [cart, dispatch] = useReducer(cartReducer, initialCartState)
   const value = useMemo(
-    () => ({
-      items,
-      addItem: (item) => dispatch({ type: 'add', item }),
-      removeItem: (id) => dispatch({ type: 'remove', id }),
-      clearCart: () => dispatch({ type: 'clear' }),
-    }),
-    [items],
+    () => {
+      const totals = calculateCartTotals(cart.items, cart.demoDiscountApplied)
+      return {
+        ...cart,
+        ...totals,
+        addItem: (item) => dispatch({ type: 'add', item }),
+        removeItem: (id) => dispatch({ type: 'remove', id }),
+        clearCart: () => dispatch({ type: 'clear' }),
+        setDemoDiscount: (applied) => dispatch({ type: 'set-demo-discount', applied }),
+      }
+    },
+    [cart],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

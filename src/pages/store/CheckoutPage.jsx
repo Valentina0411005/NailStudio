@@ -1,0 +1,263 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { OrderSummary } from '../../components/OrderSummary.jsx'
+import { StorePageHeading } from '../../components/StorePageHeading.jsx'
+import { Alert } from '../../components/ui/Alert.jsx'
+import { Form } from '../../components/ui/Form.jsx'
+import { FormField } from '../../components/ui/FormField.jsx'
+import { useCart } from '../../hooks/useCart.js'
+import { reservationRepository } from '../../services/reservationRepository.js'
+import { validateCheckout } from '../../utils/customerValidation.js'
+import { EmptyState } from '../../components/EmptyState.jsx'
+
+const appointmentTimes = ['10:00', '11:30', '13:00', '15:00', '16:30']
+
+function getTodayDate() {
+  const today = new Date()
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+const initialValues = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  date: '',
+  time: '',
+  paymentMethod: '',
+}
+
+export function CheckoutPage() {
+  const navigate = useNavigate()
+  const { items, subtotal, discount, total, clearCart } = useCart()
+  const [values, setValues] = useState(initialValues)
+  const [errors, setErrors] = useState({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  function handleChange(event) {
+    const { name, value } = event.target
+    setValues((current) => ({ ...current, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const nextErrors = validateCheckout(values)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
+    setIsSubmitting(true)
+    try {
+      const reservation = await reservationRepository.createDemo({
+        customer: {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          phone: values.phone,
+        },
+        appointment: {
+          date: values.date,
+          time: values.time,
+        },
+        items,
+        subtotal,
+        discount,
+        total,
+        paymentMethod: values.paymentMethod,
+      })
+      clearCart()
+      navigate(`/checkout/success/${encodeURIComponent(reservation.id)}`)
+    } catch (error) {
+      setIsSubmitting(false)
+      navigate('/checkout/failure', {
+        state: { message: error.message },
+      })
+    }
+  }
+
+  return (
+    <div className="content-container store-page-content">
+      <StorePageHeading
+        eyebrow="Solicitud de reserva"
+        title="Datos para continuar"
+        description="Indica tus datos y una preferencia de fecha y hora. La disponibilidad no se consulta ni confirma en esta demostración."
+        parentItems={[{ label: 'Carrito', to: '/cart' }]}
+      />
+      {items.length === 0 ? (
+        <EmptyState
+          title="No hay servicios para reservar"
+          message="Agrega al menos un servicio antes de continuar."
+          linkTo="/services"
+          linkLabel="Explorar servicios"
+        />
+      ) : (
+        <div className="row g-4 checkout-layout">
+          <div className="col-lg-7">
+            <section className="checkout-form-card">
+              <Alert variant="light">
+                Flujo demostrativo en memoria: no se contacta al estudio, no se confirma disponibilidad y no se procesa ningún pago.
+              </Alert>
+              <Form noValidate onSubmit={handleSubmit}>
+                <fieldset className="checkout-fieldset">
+                  <legend>Datos del cliente</legend>
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <FormField
+                        autoComplete="given-name"
+                        error={errors.firstName}
+                        id="checkout-first-name"
+                        label="Nombre"
+                        name="firstName"
+                        onChange={handleChange}
+                        required
+                        value={values.firstName}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <FormField
+                        autoComplete="family-name"
+                        error={errors.lastName}
+                        id="checkout-last-name"
+                        label="Apellido"
+                        name="lastName"
+                        onChange={handleChange}
+                        required
+                        value={values.lastName}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <FormField
+                        autoComplete="email"
+                        error={errors.email}
+                        id="checkout-email"
+                        label="Correo electrónico"
+                        name="email"
+                        onChange={handleChange}
+                        required
+                        type="email"
+                        value={values.email}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <FormField
+                        autoComplete="tel"
+                        error={errors.phone}
+                        id="checkout-phone"
+                        label="Teléfono"
+                        name="phone"
+                        onChange={handleChange}
+                        required
+                        type="tel"
+                        value={values.phone}
+                      />
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset className="checkout-fieldset">
+                  <legend>Preferencia de atención</legend>
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <FormField
+                        error={errors.date}
+                        id="checkout-date"
+                        label="Fecha preferida"
+                        min={getTodayDate()}
+                        name="date"
+                        onChange={handleChange}
+                        required
+                        type="date"
+                        value={values.date}
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <div className="studio-form-field">
+                        <label className="form-label" htmlFor="checkout-time">Hora preferida</label>
+                        <select
+                          aria-describedby={errors.time ? 'checkout-time-error' : undefined}
+                          aria-invalid={Boolean(errors.time)}
+                          className={`form-select${errors.time ? ' is-invalid' : ''}`}
+                          id="checkout-time"
+                          name="time"
+                          onChange={handleChange}
+                          required
+                          value={values.time}
+                        >
+                          <option value="">Selecciona un horario de ejemplo</option>
+                          {appointmentTimes.map((time) => (
+                            <option key={time} value={time}>{time}</option>
+                          ))}
+                        </select>
+                        {errors.time && <div className="invalid-feedback d-block" id="checkout-time-error">{errors.time}</div>}
+                      </div>
+                    </div>
+                  </div>
+                  <p className="checkout-help-text">
+                    Los horarios son ejemplos. Solo el backend podrá confirmar la disponibilidad real.
+                  </p>
+                </fieldset>
+
+                <fieldset className="checkout-fieldset">
+                  <legend>Método de pago (solo selección)</legend>
+                  <div className="checkout-payment-options">
+                    <label htmlFor="payment-in-studio">
+                      <input
+                        checked={values.paymentMethod === 'presencial'}
+                        id="payment-in-studio"
+                        name="paymentMethod"
+                        onChange={handleChange}
+                        type="radio"
+                        value="presencial"
+                      />
+                      <span>Pago presencial en el estudio</span>
+                    </label>
+                    <label htmlFor="payment-to-coordinate">
+                      <input
+                        checked={values.paymentMethod === 'coordinar'}
+                        id="payment-to-coordinate"
+                        name="paymentMethod"
+                        onChange={handleChange}
+                        type="radio"
+                        value="coordinar"
+                      />
+                      <span>Definir método con el estudio</span>
+                    </label>
+                  </div>
+                  {errors.paymentMethod && <p className="field-error">{errors.paymentMethod}</p>}
+                  <p className="checkout-help-text">
+                    No hay pasarela conectada. Esta selección no inicia ni registra un pago.
+                  </p>
+                </fieldset>
+
+                <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
+                  {isSubmitting ? 'Preparando solicitud...' : 'Crear solicitud demostrativa'}
+                </button>
+              </Form>
+            </section>
+            {import.meta.env.DEV && (
+              <p className="checkout-failure-preview">
+                <Link to="/checkout/failure">Ver pantalla de fallo de ejemplo</Link>
+              </p>
+            )}
+          </div>
+          <aside className="col-lg-5">
+            <OrderSummary
+              discount={discount}
+              items={items}
+              subtotal={subtotal}
+              title="Resumen"
+              total={total}
+            />
+            <p className="checkout-duration-note">
+              Duración estimada: {items.reduce((sum, item) => sum + item.durationMinutes, 0)} minutos.
+            </p>
+          </aside>
+        </div>
+      )}
+    </div>
+  )
+}
