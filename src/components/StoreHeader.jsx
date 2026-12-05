@@ -46,13 +46,13 @@ export function StoreHeader() {
       <Button
         className="header-cart-button"
         variant="soft-brand"
-        aria-label={`Abrir carrito, ${cartCount} ${cartCount === 1 ? 'artículo' : 'artículos'}`}
+        aria-label={`Abrir reservas, ${cartCount} ${cartCount === 1 ? 'servicio' : 'servicios'}`}
         onClick={() => {
           setMenuOpen(false)
           setActiveDialog('cart')
         }}
       >
-        Carrito <span className="cart-count">{cartCount}</span>
+        Reservas <span className="cart-count">{cartCount}</span>
       </Button>
     </div>
   )
@@ -98,12 +98,12 @@ export function StoreHeader() {
 
       <Modal
         open={activeDialog === 'cart'}
-        title={`Tu carrito (${cartCount})`}
+        title={`Mis reservas (${cartCount})`}
         onClose={closeDialog}
       >
         {items.length === 0 ? (
           <div className="cart-modal-empty">
-            <p>Tu carrito está vacío por ahora.</p>
+            <p>Aún no tienes servicios reservados.</p>
             <Link className="btn btn-outline-brand studio-button" onClick={closeDialog} to="/services">
               Explorar servicios
             </Link>
@@ -116,7 +116,7 @@ export function StoreHeader() {
                   <span>{item.name}<small className="d-block text-secondary">{item.durationMinutes} min</small></span>
                   <span className="cart-preview-price">{formatCurrency(item.price)}</span>
                   <Button
-                    aria-label={`Quitar ${item.name} del carrito`}
+                    aria-label={`Quitar ${item.name} de las reservas`}
                     className="cart-preview-remove"
                     variant="outline-brand"
                     onClick={() => removeItem(item.id)}
@@ -133,7 +133,7 @@ export function StoreHeader() {
             </dl>
             <div className="cart-modal-actions">
               <Link className="btn btn-outline-brand studio-button" onClick={closeDialog} to="/cart">
-                Ver carrito
+                Ver reservas
               </Link>
               <Link className="btn btn-brand studio-button" onClick={closeDialog} to="/checkout">
                 Continuar

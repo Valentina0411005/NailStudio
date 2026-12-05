@@ -13,14 +13,14 @@ export function CheckoutFailurePage() {
       <StorePageHeading
         eyebrow="Solicitud no completada"
         title="No se pudo completar el proceso"
-        description="Puedes revisar el carrito e intentarlo de nuevo."
+        description="Puedes revisar tus reservas e intentarlo de nuevo."
       />
       <Alert variant="warning">
         {message} No se confirmó una reserva y no se procesó ningún pago.
       </Alert>
       <div className="checkout-failure-actions">
         <Link className="btn btn-brand studio-button" to="/checkout">Volver a intentar</Link>
-        <Link className="btn btn-outline-brand studio-button" to="/cart">Revisar el carrito</Link>
+        <Link className="btn btn-outline-brand studio-button" to="/cart">Revisar reservas</Link>
       </div>
     </div>
   )

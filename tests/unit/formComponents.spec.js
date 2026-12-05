@@ -4,10 +4,12 @@ import { flushSync } from 'react-dom'
 import { MemoryRouter } from 'react-router-dom'
 import { Modal } from '../../src/components/ui/Modal.jsx'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
+import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePage.jsx'
 import { AppRoutes } from '../../src/routes/AppRoutes.jsx'
 import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
 import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
 import { ContactPage } from '../../src/pages/store/ContactPage.jsx'
+import { authRepository } from '../../src/services/authRepository.js'
 import { contactRepository } from '../../src/services/contactRepository.js'
 import { reservationRepository } from '../../src/services/reservationRepository.js'
 import { useCart } from '../../src/hooks/useCart.js'
@@ -41,7 +43,8 @@ describe('form and modal components', () => {
     root = createRoot(container)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    await authRepository.logout()
     flushSync(() => root.unmount())
     container.remove()
   })
@@ -61,6 +64,11 @@ describe('form and modal components', () => {
     flushSync(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
   }
 
+  async function flushAsyncUpdates() {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flushSync(() => {})
+  }
+
   it('renders specific registration errors in the DOM for missing required fields', () => {
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
@@ -73,13 +81,13 @@ describe('form and modal components', () => {
     expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull()
   })
 
-  it('clears registration passwords after a valid demo submission', () => {
+  it('registers a temporary account, logs into it, and clears both password fields', async () => {
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
     })
     setFieldValue('#register-first-name', 'Cliente')
     setFieldValue('#register-last-name', 'Ejemplo')
-    setFieldValue('#register-email', 'cliente@example.com')
+    setFieldValue('#register-email', 'cliente-registro@example.com')
     setFieldValue('#register-phone', '+56 9 1234 5678')
     setFieldValue('#register-password', 'password-demo')
     setFieldValue('#register-confirm-password', 'password-demo')
@@ -87,26 +95,59 @@ describe('form and modal components', () => {
     flushSync(() => terms.click())
 
     submitForm()
+    await flushAsyncUpdates()
 
-    expect(container.textContent).toContain('No se registró una cuenta.')
+    expect(container.textContent).toContain('Cuenta de prueba creada en memoria.')
     expect(container.querySelector('#register-password').value).toBe('')
     expect(container.querySelector('#register-confirm-password').value).toBe('')
-  })
+    expect(await authRepository.getSession()).toBeNull()
 
-  it('validates login fields and clears the password without creating a session', () => {
-    flushSync(() => {
-      root.render(createElement(MemoryRouter, null, createElement(LoginPage)))
-    })
-
-    submitForm()
-    expect(container.textContent).toContain('Ingresa tu correo electrónico.')
-    expect(container.textContent).toContain('Ingresa tu contraseña.')
-
-    setFieldValue('#login-email', 'cliente@example.com')
+    flushSync(() => root.render(createElement(
+      MemoryRouter,
+      { key: 'temporary-account-flow' },
+      createElement(LoginPage),
+    )))
+    setFieldValue('#login-email', 'nobody@example.com')
     setFieldValue('#login-password', 'password-demo')
     submitForm()
-    expect(container.textContent).toContain('No se creó una sesión')
+    await flushAsyncUpdates()
+    expect(container.textContent).toContain('Correo o contraseña incorrectos.')
     expect(container.querySelector('#login-password').value).toBe('')
+
+    setFieldValue('#login-email', 'cliente-registro@example.com')
+    setFieldValue('#login-password', 'password-demo')
+    submitForm()
+    await flushAsyncUpdates()
+
+    expect(await authRepository.getSession()).toEqual(jasmine.objectContaining({
+      email: 'cliente-registro@example.com',
+      role: 'customer',
+    }))
+    await authRepository.logout()
+    expect(await authRepository.getSession()).toBeNull()
+  })
+
+  it('shows the temporary account on the customer profile and supports demo logout', async () => {
+    await authRepository.register({
+      firstName: 'Cliente',
+      lastName: 'Perfil',
+      email: 'cliente-perfil@example.com',
+      phone: '+56 9 1234 5678',
+      password: 'password-demo',
+    })
+    await authRepository.login({ email: 'cliente-perfil@example.com', password: 'password-demo' })
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(CustomerProfilePage)))
+    })
+    await flushAsyncUpdates()
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Cuenta temporal de prueba')
+    expect(container.textContent).toContain('Cliente Perfil')
+    flushSync(() => container.querySelector('button[type="button"]').click())
+    await flushAsyncUpdates()
+
+    expect(await authRepository.getSession()).toBeNull()
   })
 
   it('validates contact fields and shows a success receipt without external submission', async () => {

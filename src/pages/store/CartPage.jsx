@@ -19,16 +19,16 @@ export function CartPage() {
   return (
     <div className="content-container store-page-content">
       <StorePageHeading
-        eyebrow="Tu selección"
-        title="Carrito de servicios"
-        description="Elige los servicios que quieres incluir en una solicitud de reserva demostrativa."
+        eyebrow="Solicitud de reserva"
+        title="Mis reservas"
+        description="Revisa los servicios que quieres incluir en una solicitud de reserva demostrativa."
       />
       {items.length === 0 ? (
         <EmptyState
-          title="Tu carrito está vacío"
-          message="Explora el catálogo y selecciona los servicios que te interesan."
+          title="Aún no tienes reservas"
+          message="Explora el catálogo y elige los servicios que quieres reservar."
           linkTo="/services"
-          linkLabel="Ver servicios"
+          linkLabel="Explorar servicios"
         />
       ) : (
         <div className="row g-4 cart-page-layout">
@@ -59,11 +59,11 @@ export function CartPage() {
               <h2>¿Continuamos?</h2>
               <p>En el siguiente paso podrás indicar tus datos y una preferencia de fecha y hora.</p>
               <Link className="btn btn-brand studio-button w-100" to="/checkout">
-                Continuar a la solicitud
+                Continuar con la reserva
               </Link>
               <Link className="cart-secondary-link" to="/services">Seguir explorando servicios</Link>
               <button className="cart-clear-button" onClick={clearCart} type="button">
-                Vaciar carrito
+                Vaciar selección
               </button>
             </div>
           </aside>

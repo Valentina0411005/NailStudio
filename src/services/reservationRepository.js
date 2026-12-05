@@ -1,3 +1,7 @@
 import { createInMemoryReservationRepository } from '../repositories/inMemoryReservationRepository.js'
+import { selectRepository } from './repositoryProvider.js'
 
-export const reservationRepository = createInMemoryReservationRepository()
+export const reservationRepository = selectRepository({
+  moduleName: 'reservations',
+  inMemoryRepository: createInMemoryReservationRepository(),
+})

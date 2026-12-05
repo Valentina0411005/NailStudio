@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { EmptyState } from '../../components/EmptyState.jsx'
 import { ErrorState } from '../../components/ErrorState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
+import { authRepository } from '../../services/authRepository.js'
 import { customerRepository } from '../../services/customerRepository.js'
 import { reservationRepository } from '../../services/reservationRepository.js'
 import { formatCurrency } from '../../utils/formatCurrency.js'
@@ -19,16 +20,28 @@ function formatDate(value) {
 }
 
 export function CustomerProfilePage() {
+  const navigate = useNavigate()
   const [profile, setProfile] = useState(null)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [sessionReservations, setSessionReservations] = useState([])
   const [state, setState] = useState({ kind: 'loading', error: null })
 
   useEffect(() => {
     let active = true
-    customerRepository.getDemoProfile().then(async (demoProfile) => {
-      const reservations = await reservationRepository.getByCustomerEmail(demoProfile.email)
+    Promise.resolve().then(async () => {
+      const user = await authRepository.getSession()
+      const currentProfile = user
+        ? {
+            fullName: user.fullName,
+            email: user.email,
+            phone: user.phone,
+            reservations: [],
+          }
+        : await customerRepository.getDemoProfile()
+      const reservations = await reservationRepository.getByCustomerEmail(currentProfile.email)
       if (!active) return
-      setProfile(demoProfile)
+      setProfile(currentProfile)
+      setIsAuthenticated(Boolean(user))
       setSessionReservations(reservations)
       setState({ kind: 'ready', error: null })
     }).catch((error) => {
@@ -40,12 +53,23 @@ export function CustomerProfilePage() {
     }
   }, [])
 
+  async function logout() {
+    try {
+      await authRepository.logout()
+      navigate('/account/login')
+    } catch (error) {
+      setState({ kind: 'error', error })
+    }
+  }
+
   return (
     <div className="content-container store-page-content">
       <StorePageHeading
         eyebrow="Área de clientes"
-        title="Mi perfil (demostración)"
-        description="Información de muestra en memoria. Esta vista no representa una cuenta autenticada."
+        title={isAuthenticated ? 'Mi perfil de prueba' : 'Mi perfil (demostración)'}
+        description={isAuthenticated
+          ? 'Sesión ficticia mantenida solo en memoria hasta recargar o cerrar la aplicación.'
+          : 'Información de muestra en memoria. Esta vista no representa una cuenta autenticada.'}
       />
       {state.kind === 'loading' && <LoadingState label="Cargando perfil de ejemplo..." />}
       {state.kind === 'error' && <ErrorState error={state.error} />}
@@ -54,13 +78,15 @@ export function CustomerProfilePage() {
           <Card className="customer-profile-card">
             <span className="profile-monogram" aria-hidden="true">N</span>
             <div>
-              <p className="profile-label">Datos de demostración</p>
+              <p className="profile-label">{isAuthenticated ? 'Cuenta temporal de prueba' : 'Datos de demostración'}</p>
               <h2>{profile.fullName}</h2>
               <dl className="profile-contact-details">
                 <div><dt>Correo</dt><dd>{profile.email}</dd></div>
                 <div><dt>Teléfono</dt><dd>{profile.phone}</dd></div>
               </dl>
-              <Link to="/account/login">La autenticación aún no está disponible</Link>
+              {isAuthenticated
+                ? <button className="btn btn-outline-secondary" onClick={logout} type="button">Cerrar sesión de prueba</button>
+                : <Link to="/account/login">Iniciar sesión de prueba</Link>}
             </div>
           </Card>
 

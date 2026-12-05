@@ -85,7 +85,7 @@ export function CheckoutPage() {
         eyebrow="Solicitud de reserva"
         title="Datos para continuar"
         description="Indica tus datos y una preferencia de fecha y hora. La disponibilidad no se consulta ni confirma en esta demostración."
-        parentItems={[{ label: 'Carrito', to: '/cart' }]}
+        parentItems={[{ label: 'Reservas', to: '/cart' }]}
       />
       {items.length === 0 ? (
         <EmptyState

@@ -1,8 +1,18 @@
-import { createElement } from 'react'
+import { createElement, Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { useCart } from '../../src/hooks/useCart.js'
+import { ServiceSelectionButton } from '../../src/components/ServiceSelectionButton.jsx'
+import { StoreHeader } from '../../src/components/StoreHeader.jsx'
+
+const serviceFixture = {
+  id: 'manicure',
+  name: 'Manicure',
+  price: 18000,
+  durationMinutes: 45,
+}
 
 function CartHarness() {
   const { items, total, discount, addItem, removeItem, setDemoDiscount } = useCart()
@@ -17,6 +27,15 @@ function CartHarness() {
     createElement('output', { id: 'item-count' }, String(items.length)),
     createElement('output', { id: 'discount-total' }, String(discount)),
     createElement('output', { id: 'cart-total' }, String(total)),
+  )
+}
+
+function ReservationSelectionHarness() {
+  return createElement(
+    Fragment,
+    null,
+    createElement(StoreHeader),
+    createElement(ServiceSelectionButton, { service: serviceFixture }),
   )
 }
 
@@ -55,5 +74,26 @@ describe('cart interactions', () => {
     expect(container.querySelector('#item-count').textContent).toBe('1')
     expect(container.querySelector('#discount-total').textContent).toBe('1800')
     expect(container.querySelector('#cart-total').textContent).toBe('16200')
+  })
+
+  it('uses reservation language for service selection and the header action', () => {
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(CartProvider, null, createElement(ReservationSelectionHarness)),
+      ))
+    })
+
+    expect(container.textContent).toContain('Reservas')
+    const reserveButton = Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent.includes('Reservar'))
+    expect(reserveButton).not.toBeNull()
+    flushSync(() => reserveButton.click())
+    expect(container.textContent).toContain('Quitar de la reserva')
+
+    flushSync(() => container.querySelector('.header-cart-button').click())
+    expect(container.querySelector('[role="dialog"] h2').textContent).toBe('Mis reservas (1)')
+    expect(container.textContent).toContain('Ver reservas')
   })
 })

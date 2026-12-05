@@ -11,7 +11,7 @@ export function ServiceSelectionButton({ service }) {
       aria-pressed={isSelected}
       onClick={() => (isSelected ? removeItem(service.id) : addItem(service))}
     >
-      {isSelected ? 'Quitar de selección' : 'Agregar al carrito'}
+      {isSelected ? 'Quitar de la reserva' : 'Reservar'}
     </Button>
   )
 }

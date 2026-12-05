@@ -1,36 +1,48 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
+import { authRepository } from '../../services/authRepository.js'
 import { validateLogin } from '../../utils/customerValidation.js'
 
 const initialValues = { email: '', password: '' }
 
 export function LoginPage() {
+  const navigate = useNavigate()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
-  const [showUnavailable, setShowUnavailable] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   function handleChange(event) {
     const { name, value } = event.target
     setValues((current) => ({ ...current, [name]: value }))
     setErrors((current) => ({ ...current, [name]: undefined }))
-    setShowUnavailable(false)
+    setFeedback(null)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validateLogin(values)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
-      setShowUnavailable(false)
       return
     }
 
-    setValues((current) => ({ ...current, password: '' }))
-    setShowUnavailable(true)
+    setIsSubmitting(true)
+    let authenticated = false
+    try {
+      await authRepository.login(values)
+      authenticated = true
+    } catch (error) {
+      setFeedback({ variant: 'danger', message: error.message })
+    } finally {
+      setValues((current) => ({ ...current, password: '' }))
+      setIsSubmitting(false)
+    }
+    if (authenticated) navigate('/account/profile')
   }
 
   return (
@@ -38,11 +50,11 @@ export function LoginPage() {
       <StorePageHeading
         eyebrow="Tu espacio NailStudio"
         title="Iniciar sesión"
-        description="El acceso de clientes estará disponible cuando se integre el backend."
+        description="Inicia sesión con una cuenta creada en esta ejecución de prueba."
       />
       <section className="account-form-card">
         <Alert variant="light">
-          Demostración: este formulario solo valida los campos. No autentica, transmite ni almacena credenciales.
+          Modo de prueba en memoria: registra primero una cuenta. Usa credenciales ficticias; la sesión se borra al recargar o cerrar la aplicación.
         </Alert>
         <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
           <FormField
@@ -67,12 +79,10 @@ export function LoginPage() {
             type="password"
             value={values.password}
           />
-          {showUnavailable && (
-            <Alert variant="info">
-              El inicio de sesión no está conectado. No se creó una sesión y la contraseña se eliminó del formulario.
-            </Alert>
-          )}
-          <button className="btn btn-brand studio-button" type="submit">Probar validación</button>
+          {feedback && <Alert variant={feedback.variant}>{feedback.message}</Alert>}
+          <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
+            {isSubmitting ? 'Ingresando…' : 'Iniciar sesión de prueba'}
+          </button>
         </Form>
         <nav className="account-form-links" aria-label="Opciones de cuenta">
           <Link to="/account/recovery">¿Olvidaste tu contraseña?</Link>

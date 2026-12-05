@@ -22,7 +22,7 @@ export function OrderSummary({
             </div>
             {onRemove && (
               <Button
-                aria-label={`Quitar ${item.name} del carrito`}
+                aria-label={`Quitar ${item.name} de la reserva`}
                 className="order-remove-button"
                 variant="outline-brand"
                 onClick={() => onRemove(item.id)}

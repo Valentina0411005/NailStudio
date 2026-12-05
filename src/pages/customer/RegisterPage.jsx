@@ -4,6 +4,7 @@ import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
+import { authRepository } from '../../services/authRepository.js'
 import { validateRegistration } from '../../utils/customerValidation.js'
 
 const initialValues = {
@@ -19,26 +20,43 @@ const initialValues = {
 export function RegisterPage() {
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
-  const [demoNotice, setDemoNotice] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   function handleChange(event) {
     const { name, value, checked, type } = event.target
     setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
     setErrors((current) => ({ ...current, [name]: undefined }))
-    setDemoNotice(false)
+    setFeedback(null)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validateRegistration(values)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
-      setDemoNotice(false)
       return
     }
 
-    setValues((current) => ({ ...current, password: '', confirmPassword: '' }))
-    setDemoNotice(true)
+    setIsSubmitting(true)
+    try {
+      await authRepository.register({
+        firstName: values.firstName,
+        lastName: values.lastName,
+        email: values.email,
+        phone: values.phone,
+        password: values.password,
+      })
+      setFeedback({
+        variant: 'success',
+        message: 'Cuenta de prueba creada en memoria. Inicia sesión antes de recargar o cerrar la aplicación.',
+      })
+    } catch (error) {
+      setFeedback({ variant: 'danger', message: error.message })
+    } finally {
+      setValues((current) => ({ ...current, password: '', confirmPassword: '' }))
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -46,11 +64,11 @@ export function RegisterPage() {
       <StorePageHeading
         eyebrow="Bienvenida"
         title="Crear una cuenta"
-        description="Completa los datos de muestra para probar las validaciones del formulario."
+        description="Crea una cuenta temporal para probar el flujo de acceso."
       />
       <section className="account-form-card">
         <Alert variant="light">
-          Demostración: no se creará una cuenta ni se enviarán o guardarán contraseñas. Los términos definitivos se definirán con el backend.
+          Modo de prueba: la cuenta y su contraseña se mantienen solo en memoria. No uses una contraseña real; los datos se borran al recargar o cerrar la aplicación.
         </Alert>
         <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
           <div className="row g-3">
@@ -149,12 +167,15 @@ export function RegisterPage() {
               <p className="field-error" id="register-terms-error">{errors.acceptedTerms}</p>
             )}
           </div>
-          {demoNotice && (
-            <Alert variant="info">
-              No se registró una cuenta. Los campos de contraseña se limpiaron y ningún dato se envió o guardó.
+          {feedback && (
+            <Alert variant={feedback.variant}>
+              {feedback.message}
+              {feedback.variant === 'success' && <> <Link to="/account/login">Ir a iniciar sesión</Link></>}
             </Alert>
           )}
-          <button className="btn btn-brand studio-button" type="submit">Probar registro</button>
+          <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
+            {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta de prueba'}
+          </button>
         </Form>
         <p className="account-form-footnote">
           ¿Ya tienes cuenta? <Link to="/account/login">Ir a iniciar sesión</Link>
