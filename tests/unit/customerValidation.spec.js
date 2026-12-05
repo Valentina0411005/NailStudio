@@ -1,4 +1,5 @@
 import {
+  validateContactMessage,
   validateCheckout,
   validateLogin,
   validatePasswordRecovery,
@@ -42,6 +43,26 @@ describe('customer form validation', () => {
     expect(validatePasswordRecovery({ email: '' })).toEqual({
       email: 'Ingresa tu correo electrónico.',
     })
+  })
+
+  it('validates all required contact message fields and email format', () => {
+    expect(validateContactMessage({
+      name: '',
+      email: 'not-an-email',
+      subject: '',
+      message: 'short',
+    })).toEqual({
+      name: 'Ingresa tu nombre.',
+      email: 'Ingresa un correo electrónico válido.',
+      subject: 'Ingresa un asunto.',
+      message: 'El mensaje debe tener al menos 10 caracteres.',
+    })
+    expect(validateContactMessage({
+      name: 'Cliente',
+      email: 'cliente@example.com',
+      subject: 'Consulta',
+      message: 'Quiero conocer más detalles.',
+    })).toEqual({})
   })
 
   it('rejects a checkout date before today and requires a time and payment preference', () => {

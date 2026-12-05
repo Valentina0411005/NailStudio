@@ -8,6 +8,7 @@ import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { categoryRepository } from '../../services/categoryRepository.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
+import { validateServiceForm } from '../../utils/adminValidation.js'
 
 const blankService = {
   name: '',
@@ -55,30 +56,21 @@ export function AdminServiceFormPage() {
   async function submitService(event) {
     event.preventDefault()
     setActionError('')
-    const category = categories.find((item) => item.id === values.categoryId)
-    const price = Number(values.price)
-    const durationMinutes = Number(values.durationMinutes)
-    if (!values.name.trim() || !values.description.trim() || !values.fullDescription.trim() || !values.image.trim()) {
-      setActionError('Completa el nombre, las descripciones y la fotografía del servicio.')
-      return
-    }
-    if (!category) {
-      setActionError('Selecciona una categoría válida.')
-      return
-    }
-    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(durationMinutes) || durationMinutes <= 0) {
-      setActionError('El precio y la duración deben ser valores positivos; la duración debe expresarse en minutos enteros.')
+    const validationError = validateServiceForm(values, categories)
+    if (validationError) {
+      setActionError(validationError)
       return
     }
 
+    const category = categories.find((item) => item.id === values.categoryId)
     const serviceData = {
       name: values.name.trim(),
       description: values.description.trim(),
       fullDescription: values.fullDescription.trim(),
       categoryId: category.id,
       categoryName: category.name,
-      price,
-      durationMinutes,
+      price: Number(values.price),
+      durationMinutes: Number(values.durationMinutes),
       image: values.image.trim(),
       features: values.features.split(',').map((feature) => feature.trim()).filter(Boolean),
       status: values.status,

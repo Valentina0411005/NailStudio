@@ -7,26 +7,13 @@ import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { siteConfig } from '../../data/siteConfig.js'
 import { contactRepository } from '../../services/contactRepository.js'
+import { validateContactMessage } from '../../utils/customerValidation.js'
 
 const initialValues = {
   name: '',
   email: '',
   subject: '',
   message: '',
-}
-
-function validate(values) {
-  const errors = {}
-  if (!values.name.trim()) errors.name = 'Ingresa tu nombre.'
-  if (!values.email.trim()) {
-    errors.email = 'Ingresa tu correo electrónico.'
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-    errors.email = 'Ingresa un correo electrónico válido.'
-  }
-  if (!values.subject.trim()) errors.subject = 'Ingresa un asunto.'
-  if (!values.message.trim()) errors.message = 'Escribe tu mensaje.'
-  else if (values.message.trim().length < 10) errors.message = 'El mensaje debe tener al menos 10 caracteres.'
-  return errors
 }
 
 export function ContactPage() {
@@ -45,7 +32,7 @@ export function ContactPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validate(values)
+    const nextErrors = validateContactMessage(values)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       setStatus({ kind: 'invalid', error: null, receipt: null })
@@ -54,7 +41,12 @@ export function ContactPage() {
 
     setStatus({ kind: 'submitting', error: null, receipt: null })
     try {
-      const receipt = await contactRepository.submit(values)
+      const receipt = await contactRepository.submit({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        subject: values.subject.trim(),
+        message: values.message.trim(),
+      })
       setStatus({ kind: 'success', error: null, receipt })
       setValues(initialValues)
       setErrors({})

@@ -7,6 +7,7 @@ import { FormField } from '../../components/ui/FormField.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { promotionRepository } from '../../services/promotionRepository.js'
+import { validatePromotionForm } from '../../utils/adminValidation.js'
 
 const blankPromotion = {
   name: '',
@@ -50,16 +51,9 @@ export function AdminPromotionFormPage() {
     setActionError('')
     const originalPrice = Number(values.originalPrice)
     const promotionalPrice = Number(values.promotionalPrice)
-    if (!values.name.trim() || !values.description.trim() || !values.image.trim()) {
-      setActionError('Completa el nombre, la descripción y la fotografía de la promoción.')
-      return
-    }
-    if (!Number.isFinite(originalPrice) || !Number.isFinite(promotionalPrice) || promotionalPrice <= 0 || promotionalPrice >= originalPrice) {
-      setActionError('El precio promocional debe ser positivo y menor que el precio original.')
-      return
-    }
-    if (!values.startDate || !values.endDate || values.startDate > values.endDate) {
-      setActionError('Selecciona fechas válidas y asegúrate de que el término no sea anterior al inicio.')
+    const validationError = validatePromotionForm(values)
+    if (validationError) {
+      setActionError(validationError)
       return
     }
 

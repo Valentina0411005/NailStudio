@@ -7,6 +7,7 @@ import { FormField } from '../../components/ui/FormField.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { adminUserRepository } from '../../services/adminUserRepository.js'
+import { validateAdminUserForm } from '../../utils/adminValidation.js'
 
 const blankUser = {
   name: '',
@@ -37,19 +38,15 @@ export function AdminUserFormPage() {
   async function submitUser(event) {
     event.preventDefault()
     setActionError('')
-    const email = values.email.trim()
-    if (!values.name.trim() || !email || !values.phone.trim()) {
-      setActionError('Completa el nombre, el correo electrónico y el teléfono.')
-      return
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setActionError('Ingresa un correo electrónico válido.')
+    const validationError = validateAdminUserForm(values)
+    if (validationError) {
+      setActionError(validationError)
       return
     }
 
     const userData = {
       name: values.name.trim(),
-      email,
+      email: values.email.trim(),
       phone: values.phone.trim(),
       role: values.role,
       status: values.status,

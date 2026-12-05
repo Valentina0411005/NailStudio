@@ -1,0 +1,197 @@
+import { createElement, Fragment } from 'react'
+import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
+import { MemoryRouter } from 'react-router-dom'
+import { Modal } from '../../src/components/ui/Modal.jsx'
+import { CartProvider } from '../../src/contexts/CartContext.jsx'
+import { AppRoutes } from '../../src/routes/AppRoutes.jsx'
+import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
+import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
+import { ContactPage } from '../../src/pages/store/ContactPage.jsx'
+import { contactRepository } from '../../src/services/contactRepository.js'
+import { reservationRepository } from '../../src/services/reservationRepository.js'
+import { useCart } from '../../src/hooks/useCart.js'
+
+function CheckoutHarness() {
+  const { items, addItem } = useCart()
+  return createElement(
+    Fragment,
+    null,
+    createElement('button', {
+      id: 'seed-checkout-cart',
+      onClick: () => addItem({
+        id: 'demo-service',
+        name: 'Manicure',
+        price: 18000,
+        durationMinutes: 45,
+      }),
+    }, 'Agregar servicio'),
+    createElement('output', { id: 'checkout-cart-count' }, String(items.length)),
+    createElement(AppRoutes),
+  )
+}
+
+describe('form and modal components', () => {
+  let container
+  let root
+
+  beforeEach(() => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+  })
+
+  afterEach(() => {
+    flushSync(() => root.unmount())
+    container.remove()
+  })
+
+  function setFieldValue(selector, value) {
+    const field = container.querySelector(selector)
+    const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')
+    descriptor.set.call(field, value)
+    flushSync(() => {
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      field.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+
+  function submitForm() {
+    const form = container.querySelector('form')
+    flushSync(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+  }
+
+  it('renders specific registration errors in the DOM for missing required fields', () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
+    })
+
+    submitForm()
+    expect(container.textContent).toContain('Ingresa tu nombre.')
+    expect(container.textContent).toContain('Ingresa tu correo electrónico.')
+    expect(container.textContent).toContain('Debes aceptar los términos y condiciones.')
+    expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull()
+  })
+
+  it('clears registration passwords after a valid demo submission', () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
+    })
+    setFieldValue('#register-first-name', 'Cliente')
+    setFieldValue('#register-last-name', 'Ejemplo')
+    setFieldValue('#register-email', 'cliente@example.com')
+    setFieldValue('#register-phone', '+56 9 1234 5678')
+    setFieldValue('#register-password', 'password-demo')
+    setFieldValue('#register-confirm-password', 'password-demo')
+    const terms = container.querySelector('#register-terms')
+    flushSync(() => terms.click())
+
+    submitForm()
+
+    expect(container.textContent).toContain('No se registró una cuenta.')
+    expect(container.querySelector('#register-password').value).toBe('')
+    expect(container.querySelector('#register-confirm-password').value).toBe('')
+  })
+
+  it('validates login fields and clears the password without creating a session', () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(LoginPage)))
+    })
+
+    submitForm()
+    expect(container.textContent).toContain('Ingresa tu correo electrónico.')
+    expect(container.textContent).toContain('Ingresa tu contraseña.')
+
+    setFieldValue('#login-email', 'cliente@example.com')
+    setFieldValue('#login-password', 'password-demo')
+    submitForm()
+    expect(container.textContent).toContain('No se creó una sesión')
+    expect(container.querySelector('#login-password').value).toBe('')
+  })
+
+  it('validates contact fields and shows a success receipt without external submission', async () => {
+    spyOn(contactRepository, 'submit').and.returnValue(Promise.resolve({ id: 'demo-contact-test' }))
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(ContactPage)))
+    })
+
+    submitForm()
+    expect(container.textContent).toContain('Ingresa tu nombre.')
+    expect(container.textContent).toContain('Escribe tu mensaje.')
+    expect(contactRepository.submit).not.toHaveBeenCalled()
+
+    setFieldValue('#contact-name', ' Cliente ')
+    setFieldValue('#contact-email', ' cliente@example.com ')
+    setFieldValue('#contact-subject', ' Consulta ')
+    setFieldValue('#contact-message', ' Quiero conocer más detalles. ')
+    submitForm()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(contactRepository.submit).toHaveBeenCalledWith({
+      name: 'Cliente',
+      email: 'cliente@example.com',
+      subject: 'Consulta',
+      message: 'Quiero conocer más detalles.',
+    })
+    expect(container.textContent).toContain('referencia demo-contact-test')
+    expect(container.querySelector('#contact-name').value).toBe('')
+  })
+
+  it('validates checkout and creates only an in-memory request for valid input', async () => {
+    const createReservation = spyOn(reservationRepository, 'createDemo').and.callThrough()
+    flushSync(() => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/checkout'] },
+          createElement(CartProvider, null, createElement(CheckoutHarness)),
+        ),
+      )
+    })
+    flushSync(() => container.querySelector('#seed-checkout-cart').click())
+    submitForm()
+    expect(container.textContent).toContain('Ingresa tu nombre.')
+    expect(container.textContent).toContain('Selecciona una fecha.')
+    expect(createReservation).not.toHaveBeenCalled()
+
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const appointmentDate = [
+      tomorrow.getFullYear(),
+      String(tomorrow.getMonth() + 1).padStart(2, '0'),
+      String(tomorrow.getDate()).padStart(2, '0'),
+    ].join('-')
+    setFieldValue('#checkout-first-name', ' Cliente ')
+    setFieldValue('#checkout-last-name', 'Ejemplo')
+    setFieldValue('#checkout-email', ' cliente@example.com ')
+    setFieldValue('#checkout-phone', ' +56 9 1234 5678 ')
+    setFieldValue('#checkout-date', appointmentDate)
+    setFieldValue('#checkout-time', '11:30')
+    flushSync(() => container.querySelector('#payment-in-studio').click())
+    submitForm()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(createReservation).toHaveBeenCalled()
+    expect(container.querySelector('#checkout-cart-count').textContent).toBe('0')
+    const reservations = await reservationRepository.getAll()
+    expect(reservations[reservations.length - 1].customer).toEqual(jasmine.objectContaining({
+      firstName: 'Cliente',
+      email: 'cliente@example.com',
+      phone: '+56 9 1234 5678',
+    }))
+  })
+
+  it('renders an accessible modal and closes it with Escape', () => {
+    const onClose = jasmine.createSpy('onClose')
+    flushSync(() => {
+      root.render(createElement(Modal, { open: true, title: 'Confirmar acción', onClose }, 'Contenido'))
+    })
+
+    const dialog = container.querySelector('[role="dialog"]')
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy()
+    flushSync(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(onClose).toHaveBeenCalled()
+  })
+})

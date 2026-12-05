@@ -98,7 +98,7 @@ export function AdminPromotionsPage() {
         {actionError && <Alert variant="danger">{actionError}</Alert>}
         <p>
           {deletePromotion
-            ? `¿Eliminar la promoción “${deletePromotion.name}”? Esta acción solo afecta los datos de demostración en memoria.`
+            ? `¿Eliminar la promoción ${deletePromotion.name}? Esta acción solo afecta los datos de demostración en memoria.`
             : 'La promoción seleccionada ya no está disponible.'}
         </p>
         <div className="admin-inline-actions">

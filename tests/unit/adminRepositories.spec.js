@@ -48,18 +48,24 @@ describe('administrative in-memory repositories', () => {
   })
 
   it('keeps deactivated promotions available to administration but hides them from public queries', async () => {
-    const repository = createInMemoryPromotionRepository([{
-      id: 'demo-promotion',
+    const repository = createInMemoryPromotionRepository()
+    const created = await repository.create({
       name: 'Promoción demo',
       status: 'Activa',
-    }])
-
-    await repository.setStatus('demo-promotion', false)
+      originalPrice: 20000,
+      promotionalPrice: 15000,
+    })
+    expect((await repository.getById(created.id)).name).toBe('Promoción demo')
+    expect((await repository.update(created.id, { promotionalPrice: 12000 })).promotionalPrice).toBe(12000)
+    await repository.setStatus(created.id, false)
     expect(await repository.getAll()).toEqual([])
     expect((await repository.getAll({ includeInactive: true }))[0].status).toBe('Inactiva')
+    expect(await repository.delete(created.id)).toBe(true)
+    expect(await repository.getById(created.id, { includeInactive: true })).toBeNull()
+    expect(await repository.delete(created.id)).toBe(false)
   })
 
-  it('does not store password fields in administrative user records', async () => {
+  it('supports user CRUD and never stores password fields', async () => {
     const repository = createInMemoryAdminUserRepository()
     const user = await repository.create({
       name: 'Usuario demo',
@@ -71,5 +77,32 @@ describe('administrative in-memory repositories', () => {
 
     expect(user.password).toBeUndefined()
     expect((await repository.getById(user.id)).password).toBeUndefined()
+    const updated = await repository.update(user.id, {
+      name: 'Usuario actualizado',
+      email: 'updated@example.com',
+      phone: '+56 9 1234 5678',
+      role: 'seller',
+      status: 'Activo',
+      password: 'must-not-be-retained',
+    })
+    expect(updated.name).toBe('Usuario actualizado')
+    expect(updated.role).toBe('seller')
+    expect(updated.password).toBeUndefined()
+    await repository.setStatus(user.id, false)
+    expect((await repository.getById(user.id)).status).toBe('Inactivo')
+    expect(await repository.delete(user.id)).toBe(true)
+    expect(await repository.getById(user.id)).toBeNull()
+    expect(await repository.delete(user.id)).toBe(false)
+  })
+
+  it('supports category create, read, update, and delete when unused', async () => {
+    const repository = createInMemoryCategoryRepository()
+    const created = await repository.create({ name: 'Pedicure', description: 'Cuidado de pies' })
+
+    expect((await repository.getById(created.id)).name).toBe('Pedicure')
+    expect((await repository.update(created.id, { name: 'Pedicure spa', description: 'Cuidado completo' })).name)
+      .toBe('Pedicure spa')
+    expect(await repository.delete(created.id)).toEqual({ deleted: true, reason: null })
+    expect(await repository.getById(created.id)).toBeNull()
   })
 })

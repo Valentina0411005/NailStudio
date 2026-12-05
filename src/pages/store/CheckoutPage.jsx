@@ -54,10 +54,10 @@ export function CheckoutPage() {
     try {
       const reservation = await reservationRepository.createDemo({
         customer: {
-          firstName: values.firstName,
-          lastName: values.lastName,
-          email: values.email,
-          phone: values.phone,
+          firstName: values.firstName.trim(),
+          lastName: values.lastName.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim(),
         },
         appointment: {
           date: values.date,

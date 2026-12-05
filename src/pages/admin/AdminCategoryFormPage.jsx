@@ -8,6 +8,7 @@ import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { categoryRepository } from '../../services/categoryRepository.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
+import { validateCategoryForm } from '../../utils/adminValidation.js'
 
 export function AdminCategoryFormPage() {
   const { categoryId } = useParams()
@@ -32,8 +33,9 @@ export function AdminCategoryFormPage() {
   async function submitCategory(event) {
     event.preventDefault()
     setActionError('')
-    if (!values.name.trim() || !values.description.trim()) {
-      setActionError('Completa el nombre y la descripción de la categoría.')
+    const validationError = validateCategoryForm(values)
+    if (validationError) {
+      setActionError(validationError)
       return
     }
     try {

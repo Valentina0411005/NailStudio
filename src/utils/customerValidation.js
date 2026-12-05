@@ -1,6 +1,23 @@
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phonePattern = /^[+()\d.\s-]+$/
 
+export function validateContactMessage(values) {
+  const errors = {}
+  if (!values.name?.trim()) errors.name = 'Ingresa tu nombre.'
+  if (!values.email?.trim()) {
+    errors.email = 'Ingresa tu correo electrónico.'
+  } else if (!emailPattern.test(values.email.trim())) {
+    errors.email = 'Ingresa un correo electrónico válido.'
+  }
+  if (!values.subject?.trim()) errors.subject = 'Ingresa un asunto.'
+  if (!values.message?.trim()) {
+    errors.message = 'Escribe tu mensaje.'
+  } else if (values.message.trim().length < 10) {
+    errors.message = 'El mensaje debe tener al menos 10 caracteres.'
+  }
+  return errors
+}
+
 function validateContact(values) {
   const errors = {}
   const digits = values.phone?.replace(/\D/g, '') || ''
@@ -9,7 +26,7 @@ function validateContact(values) {
   if (!values.lastName?.trim()) errors.lastName = 'Ingresa tu apellido.'
   if (!values.email?.trim()) {
     errors.email = 'Ingresa tu correo electrónico.'
-  } else if (!emailPattern.test(values.email)) {
+  } else if (!emailPattern.test(values.email.trim())) {
     errors.email = 'Ingresa un correo electrónico válido.'
   }
   if (!values.phone?.trim()) {
