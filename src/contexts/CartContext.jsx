@@ -4,13 +4,10 @@ import { CartContext } from './cartContext.js'
 function cartReducer(items, action) {
   switch (action.type) {
     case 'add': {
-      const existing = items.find((item) => item.id === action.item.id)
-      if (existing) {
-        return items.map((item) =>
-          item.id === action.item.id ? { ...item, quantity: item.quantity + 1 } : item,
-        )
+      if (items.some((item) => item.id === action.item.id)) {
+        return items
       }
-      return [...items, { ...action.item, quantity: 1 }]
+      return [...items, { ...action.item, features: [...(action.item.features || [])] }]
     }
     case 'remove':
       return items.filter((item) => item.id !== action.id)

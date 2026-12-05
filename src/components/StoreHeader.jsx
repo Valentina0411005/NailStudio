@@ -6,28 +6,28 @@ import { Button } from './ui/Button.jsx'
 import { Modal } from './ui/Modal.jsx'
 
 const navigationItems = [
-  { label: 'Inicio', target: 'home' },
-  { label: 'Servicios', target: 'services' },
-  { label: 'Categorías', target: 'categories' },
-  { label: 'Ofertas', target: 'offers' },
-  { label: 'Nosotros', target: 'about' },
-  { label: 'Blog', target: 'blog' },
-  { label: 'Contacto', target: 'contact' },
+  { label: 'Inicio', to: '/' },
+  { label: 'Servicios', to: '/services' },
+  { label: 'Categorías', to: '/categories' },
+  { label: 'Ofertas', to: '/offers' },
+  { label: 'Nosotros', to: '/about' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'Contacto', to: '/contact' },
 ]
 
 export function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDialog, setActiveDialog] = useState(null)
   const { items } = useCart()
-  const cartCount = items.reduce((total, item) => total + item.quantity, 0)
+  const cartCount = items.length
   const closeDialog = () => setActiveDialog(null)
 
   const renderNavigationItems = () =>
     navigationItems.map((item) => (
       <Link
         className="store-nav-link"
-        key={item.target}
-        to={`/#${item.target}`}
+        key={item.to}
+        to={item.to}
         onClick={() => setMenuOpen(false)}
       >
         {item.label}
@@ -64,7 +64,7 @@ export function StoreHeader() {
     <>
       <header className="store-header">
         <div className="store-header-inner">
-          <Link className="brand-lockup" to="/#home" onClick={() => setMenuOpen(false)}>
+          <Link className="brand-lockup" to="/" onClick={() => setMenuOpen(false)}>
             <span className="brand-monogram" aria-hidden="true">N</span>
             <span className="brand-wordmark">NailStudio</span>
           </Link>
@@ -120,8 +120,8 @@ export function StoreHeader() {
           <ul className="cart-preview-list">
             {items.map((item) => (
               <li key={item.id}>
-                <span>{item.name}</span>
-                <span className="text-secondary">× {item.quantity}</span>
+                <span>{item.name}<small className="d-block text-secondary">{item.durationMinutes} min</small></span>
+                <span className="text-secondary">{item.price.toLocaleString('es-CL')} CLP</span>
               </li>
             ))}
           </ul>

@@ -12,6 +12,9 @@ export function PublicLayout() {
         behavior: 'smooth',
         block: 'start',
       })
+    } else {
+      document.documentElement.scrollTop = 0
+      document.body.scrollTop = 0
     }
   }, [location.hash, location.pathname])
 

@@ -1,101 +1,116 @@
-import { Link } from 'react-router-dom'
 import { useCallback } from 'react'
-import { Alert } from '../../components/ui/Alert.jsx'
-import { Button } from '../../components/ui/Button.jsx'
-import { Card } from '../../components/ui/Card.jsx'
-import { SectionTitle } from '../../components/ui/SectionTitle.jsx'
-import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
+import { Link } from 'react-router-dom'
+import heroImage from '../../assets/hero-manicure.jpg'
+import { ArticleCard } from '../../components/ArticleCard.jsx'
 import { ErrorState } from '../../components/ErrorState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
+import { PromotionCard } from '../../components/PromotionCard.jsx'
+import { ServiceCard } from '../../components/ServiceCard.jsx'
+import { Alert } from '../../components/ui/Alert.jsx'
+import { Card } from '../../components/ui/Card.jsx'
+import { SectionTitle } from '../../components/ui/SectionTitle.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
+import { articleRepository } from '../../services/articleRepository.js'
+import { categoryRepository } from '../../services/categoryRepository.js'
+import { promotionRepository } from '../../services/promotionRepository.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
-
-const categories = [
-  {
-    id: 'category-manicure',
-    number: '01',
-    name: 'Manicure',
-    description: 'Un cuidado delicado para tus manos y uñas.',
-  },
-  {
-    id: 'category-pedicure',
-    number: '02',
-    name: 'Pedicure',
-    description: 'Bienestar y suavidad para cada paso.',
-  },
-  {
-    id: 'category-care',
-    number: '03',
-    name: 'Cuidado de uñas',
-    description: 'Detalles que completan tu momento de cuidado.',
-  },
-]
+import { businessBenefits, demoTestimonials, galleryItems } from '../../data/publicSiteContent.js'
 
 export function StoreHomePage() {
-  const loadServices = useCallback(() => serviceRepository.getAll(), [])
-  const { data: services, isLoading, error } = useAsyncData(loadServices)
+  const loadHomeContent = useCallback(async () => {
+    const [services, categories, promotions, articles] = await Promise.all([
+      serviceRepository.getAll(),
+      categoryRepository.getAll(),
+      promotionRepository.getAll(),
+      articleRepository.getAll(),
+    ])
+    return { services, categories, promotions, articles }
+  }, [])
+  const { data, isLoading, error } = useAsyncData(loadHomeContent)
 
   return (
     <div className="store-home">
-      <section className="store-hero" id="home">
-        <div className="store-hero-inner">
-          <div className="store-hero-copy">
-            <p className="section-eyebrow">Un momento solo para ti</p>
-            <h1>La belleza está en cada <em>detalle.</em></h1>
-            <p className="store-hero-description">
-              Manicure y pedicure en un espacio pensado para sentirte bien, cuidada y tú misma.
+      <section className="home-hero">
+        <div className="home-hero-image-wrap">
+          <img
+            className="home-hero-image"
+            src={heroImage}
+            alt="Manicure profesional realizada en un salón"
+            fetchPriority="high"
+          />
+          <div className="home-hero-shade" />
+          <div className="home-hero-copy">
+            <p className="section-eyebrow">NailStudio · Belleza y cuidado</p>
+            <h1>Un momento para ti.<br /><em>Un detalle que inspira.</em></h1>
+            <p>
+              Manicure y pedicure en una experiencia delicada, cercana y pensada para ti.
             </p>
-            <div className="hero-actions">
-              <Link className="btn btn-brand studio-button" to="/#services">Descubrir servicios</Link>
-              <Link className="hero-text-link" to="/#contact">Conócenos <span aria-hidden="true">→</span></Link>
-            </div>
-            <p className="hero-signature"><span aria-hidden="true">✦</span> Tu belleza, a tu manera.</p>
+            <Link className="btn btn-brand studio-button" to="/services">
+              Conoce nuestros servicios
+            </Link>
           </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="hero-art-orbit hero-art-orbit-one" />
-            <div className="hero-art-orbit hero-art-orbit-two" />
-            <div className="hero-art-sun" />
-            <div className="hero-art-card">
-              <span className="hero-art-monogram">N</span>
-              <span className="hero-art-small">NAILSTUDIO</span>
-              <span className="hero-art-caption">Un ritual<br />de bienestar</span>
-            </div>
-            <span className="hero-art-sparkle sparkle-one">✦</span>
-            <span className="hero-art-sparkle sparkle-two">✧</span>
-            <span className="hero-art-label">Cuidado con cariño</span>
-          </div>
+          <span className="hero-image-caption">Un ritual de cuidado, a tu manera</span>
         </div>
-        <div className="hero-bottom-note"><span /> Belleza · Cuidado · Bienestar</div>
       </section>
 
-      <section className="content-section services-section" id="services">
+      <section className="home-intro content-container">
+        <p className="section-eyebrow">Bienvenida a NailStudio</p>
+        <h2>Cuidarte también es regalarte tiempo.</h2>
+        <p>
+          Te invitamos a descubrir servicios de manicure, pedicure y cuidado de uñas.
+          Los precios, tiempos y promociones publicados en esta etapa son demostrativos.
+        </p>
+      </section>
+      <div className="content-container">
+        <Alert variant="light" className="demo-content-note">
+          Los precios, promociones y testimonios se muestran solo como ejemplos de interfaz.
+        </Alert>
+        {error && <ErrorState error={error} />}
+      </div>
+
+      <section className="content-section home-services-section">
         <div className="content-container">
           <SectionTitle
             align="center"
-            eyebrow="Nuestros servicios"
-            title="Pequeños detalles, grandes momentos"
-            description="Una selección de servicios de ejemplo mientras preparamos el catálogo definitivo."
+            eyebrow="Elige tu servicio"
+            title="Un cuidado hecho a tu medida"
+            description="Conoce algunas de las opciones disponibles en nuestro catálogo demostrativo."
           />
           {isLoading && <LoadingState label="Cargando servicios..." />}
-          {error && <ErrorState error={error} />}
-          {services && (
-            <div className="row g-4 service-card-grid">
-              {services.map((service, index) => (
-                <div className="col-md-6" key={service.id}>
-                  <Card className="service-card h-100">
-                    <div className="service-card-topline">
-                      <span className="service-card-index">0{index + 1}</span>
-                      <StatusBadge>Servicio de ejemplo</StatusBadge>
-                    </div>
-                    <h3>{service.name}</h3>
-                    <p>{service.description}</p>
-                    <div className="service-card-footer">
-                      <span>{service.durationMinutes} minutos</span>
-                      <Link to="/#categories" aria-label={`Ver categoría de ${service.name}`}>
-                        Ver categoría <span aria-hidden="true">↗</span>
-                      </Link>
-                    </div>
-                  </Card>
+          {data && (
+            <div className="row g-4">
+              {data.services.slice(0, 3).map((service) => (
+                <div className="col-md-6 col-lg-4" key={service.id}>
+                  <ServiceCard service={service} />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="centered-link-row">
+            <Link className="hero-text-link" to="/services">Ver los 12 servicios <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="content-section home-categories-section">
+        <div className="content-container">
+          <SectionTitle
+            eyebrow="Explora el catálogo"
+            title="Encuentra tu categoría"
+            description="Filtra los servicios según el cuidado que buscas."
+          />
+          {data && (
+            <div className="row g-3">
+              {data.categories.map((category, index) => (
+                <div className="col-md-4" key={category.id}>
+                  <Link className="home-category-link" to={`/categories/${category.id}`}>
+                    <Card className="home-category-card h-100">
+                      <span className="category-number">0{index + 1}</span>
+                      <h3>{category.name}</h3>
+                      <p>{category.description}</p>
+                      <span className="category-arrow" aria-hidden="true">↗</span>
+                    </Card>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -103,21 +118,62 @@ export function StoreHomePage() {
         </div>
       </section>
 
-      <section className="content-section category-section" id="categories">
+      <section className="content-section home-offers-section">
         <div className="content-container">
           <SectionTitle
-            eyebrow="Encuentra tu momento"
-            title="Categorías para cuidarte"
-            description="Explora las áreas que formarán parte de la experiencia NailStudio."
+            align="center"
+            eyebrow="Un detalle especial"
+            title="Promociones demostrativas"
+            description="Los precios y vigencias son ejemplos; no representan una oferta comercial vigente."
+          />
+          {data && (
+            <div className="row g-4">
+              {data.promotions.slice(0, 2).map((promotion) => (
+                <div className="col-md-6" key={promotion.id}>
+                  <PromotionCard promotion={promotion} />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="centered-link-row">
+            <Link className="hero-text-link" to="/offers">Ver ofertas <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="content-section home-gallery-section">
+        <div className="content-container">
+          <SectionTitle
+            align="center"
+            eyebrow="Nuestro espacio"
+            title="Detalles que nos inspiran"
+            description="Galería fotográfica ilustrativa de manicure y cuidado de uñas."
+          />
+          <div className="gallery-grid">
+            {galleryItems.map((item) => (
+              <figure className="gallery-item" key={item.title}>
+                <img src={item.image} alt={item.title} loading="lazy" />
+                <figcaption>{item.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="content-section home-benefits-section">
+        <div className="content-container">
+          <SectionTitle
+            eyebrow="Nuestra forma de cuidar"
+            title="Una experiencia que se siente"
+            description="Queremos que cada visita se sienta cercana y especial."
           />
           <div className="row g-3">
-            {categories.map((category) => (
-              <div className="col-md-4" id={category.id} key={category.id}>
-                <Card className="category-card h-100">
-                  <span className="category-number">{category.number}</span>
-                  <h3>{category.name}</h3>
-                  <p>{category.description}</p>
-                  <span className="category-arrow" aria-hidden="true">↗</span>
+            {businessBenefits.map((benefit, index) => (
+              <div className="col-md-4" key={benefit.title}>
+                <Card className="benefit-card h-100">
+                  <span className="benefit-mark">0{index + 1}</span>
+                  <h3>{benefit.title}</h3>
+                  <p>{benefit.description}</p>
                 </Card>
               </div>
             ))}
@@ -125,61 +181,56 @@ export function StoreHomePage() {
         </div>
       </section>
 
-      <section className="content-section offer-section" id="offers">
+      <section className="content-section home-testimonials-section">
         <div className="content-container">
-          <div className="offer-panel">
-            <div>
-              <p className="section-eyebrow">Un detalle especial</p>
-              <h2>Ofertas y novedades</h2>
-              <p>En este espacio compartiremos novedades cuando estén definidas.</p>
-            </div>
-            <StatusBadge variant="gold">Próximamente</StatusBadge>
-          </div>
-          <Alert variant="light" className="offer-note">
-            Aún no hay promociones publicadas. Consulta nuevamente más adelante.
-          </Alert>
-        </div>
-      </section>
-
-      <section className="content-section about-section" id="about">
-        <div className="content-container about-grid">
-          <div className="about-stamp" aria-hidden="true">
-            <span>NS</span>
-            <small>BEAUTY · CARE</small>
-          </div>
-          <div>
-            <SectionTitle
-              eyebrow="Sobre NailStudio"
-              title="Un espacio para volver a ti"
-              description="Creemos que el cuidado personal también está en esos minutos que te dedicas. Estamos dando forma a una experiencia cercana, delicada y profesional."
-            />
-            <Link className="hero-text-link" to="/#contact">
-              Hablemos <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="content-section blog-section" id="blog">
-        <div className="content-container blog-placeholder">
           <SectionTitle
             align="center"
-            eyebrow="Desde nuestro espacio"
-            title="Ideas para cuidarte"
-            description="Consejos e inspiración estarán disponibles aquí próximamente."
+            eyebrow="Lo que queremos transmitir"
+            title="Palabras que inspiran"
+            description="Testimonios de ejemplo para mostrar el diseño; no corresponden a clientes reales."
           />
-          <Button variant="outline-brand" disabled>Blog próximamente</Button>
+          <div className="row g-3">
+            {demoTestimonials.map((testimonial, index) => (
+              <div className="col-md-4" key={`${testimonial.service}-${index}`}>
+                <Card className="testimonial-card h-100">
+                  <span className="testimonial-stars" aria-label="Cinco estrellas demostrativas">★★★★★</span>
+                  <blockquote>{testimonial.quote}</blockquote>
+                  <p>{testimonial.author}</p>
+                  <span>{testimonial.service}</span>
+                </Card>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="contact-strip">
-        <div className="content-container contact-strip-inner">
-          <div>
-            <p className="section-eyebrow">Estamos aquí para ti</p>
-            <h2>¿Tienes alguna consulta?</h2>
+      {data && (
+        <section className="content-section home-blog-section">
+          <div className="content-container">
+            <SectionTitle
+              eyebrow="Consejos para ti"
+              title="Ideas para cuidar tus uñas"
+              description="Lee recomendaciones generales y conoce más sobre el cuidado de uñas."
+            />
+            <div className="row g-4">
+              {data.articles.slice(0, 2).map((article) => (
+                <div className="col-md-6" key={article.slug}>
+                  <ArticleCard article={article} />
+                </div>
+              ))}
+            </div>
           </div>
-          <Link className="btn btn-outline-brand studio-button" to="/#contact">
-            Ver información de contacto
+        </section>
+      )}
+
+      <section className="home-reservation-cta">
+        <div className="content-container reservation-cta-inner">
+          <div>
+            <p className="section-eyebrow">Tu próximo momento comienza aquí</p>
+            <h2>Descubre el servicio ideal para ti.</h2>
+          </div>
+          <Link className="btn btn-outline-brand studio-button" to="/services">
+            Explorar servicios
           </Link>
         </div>
       </section>

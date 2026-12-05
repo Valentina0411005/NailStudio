@@ -10,7 +10,7 @@ export function AdminLayout() {
         </Link>
         <div className="admin-header-actions">
           <span className="admin-environment-label">Administración</span>
-          <Link className="admin-store-link" to="/#home">Volver a la tienda</Link>
+          <Link className="admin-store-link" to="/">Volver a la tienda</Link>
         </div>
       </header>
       <div className="admin-workspace">

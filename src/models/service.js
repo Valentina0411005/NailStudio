@@ -1,13 +1,40 @@
-export function createService({ id, name, description, durationMinutes, price }) {
-  if (!id || !name || !description) {
-    throw new Error('Un servicio requiere id, nombre y descripción.')
+export function createService({
+  id,
+  name,
+  description,
+  fullDescription,
+  durationMinutes,
+  price,
+  image,
+  categoryId,
+  categoryName,
+  features = [],
+  status = 'Disponible',
+}) {
+  if (!id || !name || !description || !fullDescription || !image || !categoryId || !categoryName) {
+    throw new Error('Un servicio requiere identidad, descripciones, imagen y categoría.')
   }
   if (!Number.isInteger(durationMinutes) || durationMinutes <= 0) {
     throw new Error('La duración del servicio debe ser un entero positivo.')
   }
-  if (typeof price !== 'number' || !Number.isFinite(price) || price < 0) {
-    throw new Error('El precio del servicio debe ser un número no negativo.')
+  if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
+    throw new Error('El precio demostrativo debe ser un número positivo.')
+  }
+  if (!Array.isArray(features)) {
+    throw new Error('Las características del servicio deben ser una lista.')
   }
 
-  return { id, name, description, durationMinutes, price }
+  return {
+    id,
+    name,
+    description,
+    fullDescription,
+    durationMinutes,
+    price,
+    image,
+    categoryId,
+    categoryName,
+    features: [...features],
+    status,
+  }
 }

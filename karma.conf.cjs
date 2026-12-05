@@ -22,6 +22,10 @@ module.exports = function (config) {
               },
             },
           },
+          {
+            test: /\.(png|jpe?g|svg)$/i,
+            type: 'asset/resource',
+          },
         ],
       },
     },

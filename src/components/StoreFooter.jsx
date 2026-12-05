@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom'
 import { siteConfig } from '../data/siteConfig.js'
 
 const footerLinks = [
-  { label: 'Inicio', target: 'home' },
-  { label: 'Servicios', target: 'services' },
-  { label: 'Nosotros', target: 'about' },
-  { label: 'Blog', target: 'blog' },
-  { label: 'Contacto', target: 'contact' },
+  { label: 'Inicio', to: '/' },
+  { label: 'Servicios', to: '/services' },
+  { label: 'Nosotros', to: '/about' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'Contacto', to: '/contact' },
 ]
 const currentYear = new Date().getFullYear()
 
@@ -15,20 +15,23 @@ export function StoreFooter() {
     <footer className="store-footer" id="contact">
       <div className="footer-main">
         <div className="footer-brand-column">
-          <Link className="brand-lockup footer-brand" to="/#home">
+          <Link className="brand-lockup footer-brand" to="/">
             <span className="brand-monogram" aria-hidden="true">N</span>
             <span className="brand-wordmark">{siteConfig.name}</span>
           </Link>
           <p>{siteConfig.description}</p>
           <p className="footer-demo-note">Información de contacto y horarios demostrativos.</p>
+          <p className="footer-demo-note">
+            Foto de pedicure: <a href="https://unsplash.com/photos/aBUCQtLcMDQ" rel="noreferrer" target="_blank">Konstantin Shmatov / Unsplash</a>.
+          </p>
         </div>
 
         <div>
           <h2 className="footer-heading">Explora</h2>
           <ul className="footer-link-list">
             {footerLinks.map((item) => (
-              <li key={item.target}>
-                <Link to={`/#${item.target}`}>{item.label}</Link>
+              <li key={item.to}>
+                <Link to={item.to}>{item.label}</Link>
               </li>
             ))}
           </ul>
@@ -37,9 +40,9 @@ export function StoreFooter() {
         <div>
           <h2 className="footer-heading">Servicios</h2>
           <ul className="footer-link-list">
-            <li><Link to="/#category-manicure">Manicure</Link></li>
-            <li><Link to="/#category-pedicure">Pedicure</Link></li>
-            <li><Link to="/#category-care">Cuidado de uñas</Link></li>
+            <li><Link to="/categories/manicure">Manicure</Link></li>
+            <li><Link to="/categories/pedicure">Pedicure</Link></li>
+            <li><Link to="/categories/adicionales">Servicios adicionales</Link></li>
           </ul>
         </div>
 

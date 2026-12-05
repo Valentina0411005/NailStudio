@@ -46,8 +46,8 @@ describe('AppRoutes', () => {
       )
     })
 
-    expect(container.querySelector('.store-nav-desktop a[href="/#services"]')).not.toBeNull()
-    expect(container.querySelector('.store-nav-desktop a[href="/#contact"]')).not.toBeNull()
+    expect(container.querySelector('.store-nav-desktop a[href="/services"]')).not.toBeNull()
+    expect(container.querySelector('.store-nav-desktop a[href="/contact"]')).not.toBeNull()
 
     const menuButton = container.querySelector('.mobile-menu-toggle')
     flushSync(() => menuButton.click())

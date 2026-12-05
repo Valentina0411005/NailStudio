@@ -8,6 +8,7 @@ import App from './App.jsx'
 import './styles/global.css'
 import './styles/store.css'
 import './styles/admin.css'
+import './styles/public-pages.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
