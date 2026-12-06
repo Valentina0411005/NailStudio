@@ -81,7 +81,6 @@ export function AdminPromotionFormPage() {
     <>
       <AdminPageHeader
         title={isEditing ? 'Editar promoción' : 'Crear promoción'}
-        description="Precios y fechas de ejemplo; no se aplican cobros ni descuentos reales."
       />
       {isLoading && <LoadingState />}
       {error && <Alert variant="danger">No se pudo cargar la promoción: {error.message}</Alert>}

@@ -49,7 +49,7 @@ export function RegisterPage() {
       })
       setFeedback({
         variant: 'success',
-        message: 'Cuenta de prueba creada en memoria. Inicia sesión antes de recargar o cerrar la aplicación.',
+        message: 'Cuenta creada correctamente.',
       })
     } catch (error) {
       setFeedback({ variant: 'danger', message: error.message })
@@ -64,12 +64,9 @@ export function RegisterPage() {
       <StorePageHeading
         eyebrow="Bienvenida"
         title="Crear una cuenta"
-        description="Crea una cuenta temporal para probar el flujo de acceso."
+        description="Completa tus datos para crear una cuenta."
       />
       <section className="account-form-card">
-        <Alert variant="light">
-          Modo de prueba: la cuenta y su contraseña se mantienen solo en memoria. No uses una contraseña real; los datos se borran al recargar o cerrar la aplicación.
-        </Alert>
         <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
           <div className="row g-3">
             <div className="col-md-6">
@@ -161,7 +158,7 @@ export function RegisterPage() {
                 required
                 type="checkbox"
               />
-              Acepto los términos de demostración; los términos legales aún deben definirse.
+              Acepto los términos y condiciones.
             </label>
             {errors.acceptedTerms && (
               <p className="field-error" id="register-terms-error">{errors.acceptedTerms}</p>
@@ -174,7 +171,7 @@ export function RegisterPage() {
             </Alert>
           )}
           <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
-            {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta de prueba'}
+            {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
           </button>
         </Form>
         <p className="account-form-footnote">

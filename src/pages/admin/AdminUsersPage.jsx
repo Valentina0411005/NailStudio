@@ -50,7 +50,7 @@ export function AdminUsersPage() {
     <>
       <AdminPageHeader
         title="Usuarios"
-        description="Gestiona los perfiles de demostración. Las contraseñas no se solicitan ni se muestran."
+        description="Gestiona los perfiles de usuario. Las contraseñas no se solicitan ni se muestran."
         action={<Link className="btn btn-brand studio-button" to="/admin/users/new">Crear usuario</Link>}
       />
       <AdminFeedback isLoading={isLoading} error={error} actionError={deleteId ? '' : actionError}>
@@ -123,7 +123,7 @@ export function AdminUsersPage() {
         {actionError && <Alert variant="danger">{actionError}</Alert>}
         <p>
           {deleteUser
-            ? `¿Eliminar el perfil de ${deleteUser.name}? Esta acción solo afecta los datos de demostración en memoria.`
+            ? `¿Eliminar el perfil de ${deleteUser.name}?`
             : 'El usuario seleccionado ya no está disponible.'}
         </p>
         <div className="admin-inline-actions">

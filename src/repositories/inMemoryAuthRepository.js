@@ -17,7 +17,7 @@ export function createInMemoryAuthRepository() {
     async register({ firstName, lastName, email, phone, password }) {
       const normalizedEmail = normalizeEmail(email)
       if (accounts.has(normalizedEmail)) {
-        throw new Error('Ya existe una cuenta de prueba con ese correo.')
+        throw new Error('Ya existe una cuenta con ese correo.')
       }
 
       const account = {

@@ -15,7 +15,7 @@ export function BlogPage() {
       <StorePageHeading
         eyebrow="Ideas e inspiración"
         title="Blog NailStudio"
-        description="Artículos demostrativos con recomendaciones generales para el cuidado de uñas."
+        description="Artículos con recomendaciones generales para el cuidado de uñas."
       />
       {isLoading && <LoadingState label="Cargando artículos..." />}
       {error && <ErrorState error={error} />}

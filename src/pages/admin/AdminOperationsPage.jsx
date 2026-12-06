@@ -24,7 +24,7 @@ export function AdminOperationsPage() {
     <>
       <AdminPageHeader
         title="Reservas y operaciones"
-        description="Solicitudes y registros de ejemplo. No representan pagos ni reservas confirmadas en un sistema real."
+        description="Consulta las reservas y operaciones registradas."
       />
       <AdminFeedback isLoading={isLoading} error={error}>
         <div className="admin-filter-bar">
@@ -51,8 +51,8 @@ export function AdminOperationsPage() {
                   <th scope="col">Cliente</th>
                   <th scope="col">Fecha y hora</th>
                   <th scope="col">Estado</th>
-                  <th scope="col">Pago demo</th>
-                  <th scope="col">Total demo</th>
+                  <th scope="col">Pago</th>
+                  <th scope="col">Total</th>
                   <th scope="col"><span className="visually-hidden">Detalle</span></th>
                 </tr>
               </thead>

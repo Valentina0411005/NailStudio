@@ -6,7 +6,7 @@ export const mockArticles = [
     slug: 'rutina-simple-para-cuidar-tus-unas',
     title: 'Una rutina sencilla para cuidar tus uñas en casa',
     date: '2026-11-18',
-    author: 'Equipo NailStudio (demostrativo)',
+    author: 'Equipo NailStudio',
     image: manicureImage,
     summary: 'Pequeños hábitos diarios ayudan a mantener las uñas cuidadas entre una visita y otra.',
     paragraphs: [
@@ -20,7 +20,7 @@ export const mockArticles = [
     slug: 'como-elegir-un-esmaltado',
     title: 'Cómo elegir el esmaltado ideal para tu próxima visita',
     date: '2026-10-09',
-    author: 'Equipo NailStudio (demostrativo)',
+    author: 'Equipo NailStudio',
     image: nailCareImage,
     summary: 'Conoce algunas diferencias generales entre esmaltado tradicional y permanente antes de elegir.',
     paragraphs: [

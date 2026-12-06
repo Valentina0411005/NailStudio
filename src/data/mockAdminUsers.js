@@ -1,7 +1,7 @@
 export const mockAdminUsers = [
   {
     id: 'user-admin-demo',
-    name: 'Administración Demo',
+    name: 'Administración',
     email: 'admin@nailstudio.example',
     phone: '+56 9 0000 0000',
     role: 'administrator',
@@ -10,7 +10,7 @@ export const mockAdminUsers = [
   },
   {
     id: 'user-seller-demo',
-    name: 'Vendedora Demo',
+    name: 'Vendedora',
     email: 'ventas@nailstudio.example',
     phone: '+56 9 0000 0001',
     role: 'seller',
@@ -19,7 +19,7 @@ export const mockAdminUsers = [
   },
   {
     id: 'user-customer-demo',
-    name: 'Cliente Demo',
+    name: 'Cliente',
     email: 'cliente@nailstudio.example',
     phone: '+56 9 0000 0002',
     role: 'customer',
@@ -28,7 +28,7 @@ export const mockAdminUsers = [
   },
   {
     id: 'user-customer-two',
-    name: 'Camila Ejemplo',
+    name: 'Camila',
     email: 'camila@nailstudio.example',
     phone: '+56 9 0000 0003',
     role: 'customer',

@@ -11,7 +11,7 @@ export function createInMemoryContactRepository() {
 
       const submission = {
         ...message,
-        id: `demo-contact-${submissions.length + 1}`,
+        id: `contact-${submissions.length + 1}`,
         status: 'Recibido en demostración local',
         submittedAt: new Date().toISOString(),
       }

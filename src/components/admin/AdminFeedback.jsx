@@ -3,7 +3,7 @@ import { ErrorState } from '../ErrorState.jsx'
 import { LoadingState } from '../LoadingState.jsx'
 
 export function AdminFeedback({ isLoading, error, actionError, children }) {
-  if (isLoading) return <LoadingState label="Cargando datos de demostración..." />
+  if (isLoading) return <LoadingState label="Cargando datos..." />
   if (error) return <ErrorState error={error} />
 
   return (

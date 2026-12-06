@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { OrderSummary } from '../../components/OrderSummary.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
-import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
 import { useCart } from '../../hooks/useCart.js'
@@ -84,7 +83,7 @@ export function CheckoutPage() {
       <StorePageHeading
         eyebrow="Solicitud de reserva"
         title="Datos para continuar"
-        description="Indica tus datos y una preferencia de fecha y hora. La disponibilidad no se consulta ni confirma en esta demostración."
+        description="Indica tus datos y una preferencia de fecha y hora."
         parentItems={[{ label: 'Reservas', to: '/cart' }]}
       />
       {items.length === 0 ? (
@@ -98,9 +97,6 @@ export function CheckoutPage() {
         <div className="row g-4 checkout-layout">
           <div className="col-lg-7">
             <section className="checkout-form-card">
-              <Alert variant="light">
-                Flujo demostrativo en memoria: no se contacta al estudio, no se confirma disponibilidad y no se procesa ningún pago.
-              </Alert>
               <Form noValidate onSubmit={handleSubmit}>
                 <fieldset className="checkout-fieldset">
                   <legend>Datos del cliente</legend>
@@ -187,7 +183,7 @@ export function CheckoutPage() {
                           required
                           value={values.time}
                         >
-                          <option value="">Selecciona un horario de ejemplo</option>
+                          <option value="">Selecciona un horario</option>
                           {appointmentTimes.map((time) => (
                             <option key={time} value={time}>{time}</option>
                           ))}
@@ -196,13 +192,10 @@ export function CheckoutPage() {
                       </div>
                     </div>
                   </div>
-                  <p className="checkout-help-text">
-                    Los horarios son ejemplos. Solo el backend podrá confirmar la disponibilidad real.
-                  </p>
                 </fieldset>
 
                 <fieldset className="checkout-fieldset">
-                  <legend>Método de pago (solo selección)</legend>
+                  <legend>Método de pago</legend>
                   <div className="checkout-payment-options">
                     <label htmlFor="payment-in-studio">
                       <input
@@ -228,19 +221,16 @@ export function CheckoutPage() {
                     </label>
                   </div>
                   {errors.paymentMethod && <p className="field-error">{errors.paymentMethod}</p>}
-                  <p className="checkout-help-text">
-                    No hay pasarela conectada. Esta selección no inicia ni registra un pago.
-                  </p>
                 </fieldset>
 
                 <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
-                  {isSubmitting ? 'Preparando solicitud...' : 'Crear solicitud demostrativa'}
+                  {isSubmitting ? 'Preparando solicitud...' : 'Crear solicitud'}
                 </button>
               </Form>
             </section>
             {import.meta.env.DEV && (
               <p className="checkout-failure-preview">
-                <Link to="/checkout/failure">Ver pantalla de fallo de ejemplo</Link>
+                <Link to="/checkout/failure">Ver pantalla de fallo</Link>
               </p>
             )}
           </div>

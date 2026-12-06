@@ -6,7 +6,6 @@ import { ErrorState } from '../../components/ErrorState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { PromotionCard } from '../../components/PromotionCard.jsx'
 import { ServiceCard } from '../../components/ServiceCard.jsx'
-import { Alert } from '../../components/ui/Alert.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { SectionTitle } from '../../components/ui/SectionTitle.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
@@ -58,13 +57,9 @@ export function StoreHomePage() {
         <h2>Cuidarte también es regalarte tiempo.</h2>
         <p>
           Te invitamos a descubrir servicios de manicure, pedicure y cuidado de uñas.
-          Los precios, tiempos y promociones publicados en esta etapa son demostrativos.
         </p>
       </section>
       <div className="content-container">
-        <Alert variant="light" className="demo-content-note">
-          Los precios, promociones y testimonios se muestran solo como ejemplos de interfaz.
-        </Alert>
         {error && <ErrorState error={error} />}
       </div>
 
@@ -74,7 +69,7 @@ export function StoreHomePage() {
             align="center"
             eyebrow="Elige tu servicio"
             title="Un cuidado hecho a tu medida"
-            description="Conoce algunas de las opciones disponibles en nuestro catálogo demostrativo."
+            description="Conoce algunas de las opciones disponibles en nuestro catálogo."
           />
           {isLoading && <LoadingState label="Cargando servicios..." />}
           {data && (
@@ -123,8 +118,7 @@ export function StoreHomePage() {
           <SectionTitle
             align="center"
             eyebrow="Un detalle especial"
-            title="Promociones demostrativas"
-            description="Los precios y vigencias son ejemplos; no representan una oferta comercial vigente."
+            title="Promociones"
           />
           {data && (
             <div className="row g-4">
@@ -187,13 +181,12 @@ export function StoreHomePage() {
             align="center"
             eyebrow="Lo que queremos transmitir"
             title="Palabras que inspiran"
-            description="Testimonios de ejemplo para mostrar el diseño; no corresponden a clientes reales."
           />
           <div className="row g-3">
             {demoTestimonials.map((testimonial, index) => (
               <div className="col-md-4" key={`${testimonial.service}-${index}`}>
                 <Card className="testimonial-card h-100">
-                  <span className="testimonial-stars" aria-label="Cinco estrellas demostrativas">★★★★★</span>
+                  <span className="testimonial-stars" aria-label="Cinco estrellas">★★★★★</span>
                   <blockquote>{testimonial.quote}</blockquote>
                   <p>{testimonial.author}</p>
                   <span>{testimonial.service}</span>

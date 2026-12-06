@@ -29,16 +29,15 @@ export function CheckoutSuccessPage() {
   return (
     <div className="content-container store-page-content">
       <StorePageHeading
-        eyebrow="Demostración en memoria"
-        title="Solicitud registrada como ejemplo"
-        description="Esta pantalla no confirma una cita real ni indica que se haya realizado un pago."
+        eyebrow="Solicitud de reserva"
+        title="Solicitud registrada"
       />
-      {state.kind === 'loading' && <LoadingState label="Cargando el resumen demostrativo..." />}
+      {state.kind === 'loading' && <LoadingState label="Cargando el resumen..." />}
       {state.kind === 'error' && <ErrorState error={state.error} />}
       {state.kind === 'ready' && !state.reservation && (
         <EmptyState
           title="La solicitud ya no está disponible"
-          message="Los datos de demostración viven solo en memoria y pueden desaparecer al recargar la página."
+          message="Vuelve a elegir los servicios para continuar."
           linkTo="/services"
           linkLabel="Volver a los servicios"
         />
@@ -48,10 +47,6 @@ export function CheckoutSuccessPage() {
           <Card className="confirmation-status-card">
             <StatusBadge>{state.reservation.status}</StatusBadge>
             <h2>Referencia {state.reservation.id}</h2>
-            <p>
-              La solicitud se guardó únicamente en memoria. La fecha y la hora son preferencias sin confirmación de disponibilidad.
-            </p>
-            <p className="confirmation-no-payment">{state.reservation.paymentStatus}.</p>
             <dl className="confirmation-details">
               <div>
                 <dt>Cliente</dt>

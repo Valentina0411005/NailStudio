@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ADMIN_ROLES } from '../contexts/adminRoles.js'
 import { useAdminRole } from '../hooks/useAdminRole.js'
-import { Alert } from '../components/ui/Alert.jsx'
 
 const navigationItems = [
   { label: 'Resumen', to: '/admin', roles: [ADMIN_ROLES.administrator] },
@@ -36,7 +35,7 @@ function AccessRestrictedMessage({ role }) {
       <h1>{isCustomer ? 'Vista de cliente' : 'Acceso limitado'}</h1>
       <p>
         {isCustomer
-          ? 'El rol Cliente utiliza la tienda pública y su perfil. Esta selección es solo una demostración visual.'
+          ? 'El rol Cliente utiliza la tienda pública y su perfil.'
           : 'El rol Vendedor solo puede consultar servicios y reservas u operaciones.'}
       </p>
       <div className="admin-inline-actions">
@@ -76,9 +75,9 @@ export function AdminLayout() {
         </Link>
         <div className="admin-header-actions">
           <label className="admin-role-switcher">
-            <span>Rol de demostración</span>
+            <span>Rol</span>
             <select
-              aria-label="Cambiar rol de demostración"
+              aria-label="Cambiar rol"
               value={role}
               onChange={(event) => {
                 setRole(event.target.value)
@@ -90,7 +89,7 @@ export function AdminLayout() {
               <option value={ADMIN_ROLES.customer}>Cliente</option>
             </select>
           </label>
-          <span className="admin-profile-name">{roleLabels[role]} (demo)</span>
+          <span className="admin-profile-name">{roleLabels[role]}</span>
           <Link className="admin-store-link" to="/">Volver a la tienda</Link>
           <button className="admin-logout-button" type="button" onClick={closeDemoSession}>
             Cerrar sesión
@@ -133,20 +132,13 @@ export function AdminLayout() {
               </>
             )}
           </nav>
-          <p className="admin-sidebar-note">
-            Datos en memoria. La selección de rol no representa una autenticación real.
-          </p>
         </aside>
         <main className="admin-main">
-          <Alert variant="warning" className="admin-demo-notice">
-            Panel demostrativo: los permisos visuales no reemplazan la autorización del backend y no se realizan cobros.
-          </Alert>
           {allowed ? <Outlet /> : <AccessRestrictedMessage role={role} />}
         </main>
       </div>
       <footer className="admin-footer">
-        <span>NailStudio · Panel administrativo de demostración</span>
-        <span>Los cambios se conservan solo mientras la aplicación está abierta</span>
+        <span>NailStudio · Panel administrativo</span>
       </footer>
     </div>
   )

@@ -36,7 +36,7 @@ export function AdminServiceDetailPage() {
               </div>
               <p>{service.fullDescription}</p>
               <dl className="admin-detail-list">
-                <div><dt>Precio demostrativo</dt><dd>{formatAdminCurrency(service.price)}</dd></div>
+                <div><dt>Precio</dt><dd>{formatAdminCurrency(service.price)}</dd></div>
                 <div><dt>Duración estimada</dt><dd>{service.durationMinutes} minutos</dd></div>
                 <div><dt>Descripción breve</dt><dd>{service.description}</dd></div>
               </dl>

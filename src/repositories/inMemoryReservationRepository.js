@@ -20,7 +20,7 @@ export function createInMemoryReservationRepository() {
       const reservation = {
         id: `NS-DEMO-${String(reservations.length + 1).padStart(4, '0')}`,
         status: 'Pendiente de confirmación',
-        paymentStatus: 'No se procesó ningún pago',
+        paymentStatus: 'Pendiente',
         createdAt: new Date().toISOString(),
         customer: {
           firstName: customer.firstName,

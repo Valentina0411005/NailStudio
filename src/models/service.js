@@ -18,7 +18,7 @@ export function createService({
     throw new Error('La duración del servicio debe ser un entero positivo.')
   }
   if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
-    throw new Error('El precio demostrativo debe ser un número positivo.')
+    throw new Error('El precio debe ser un número positivo.')
   }
   if (!Array.isArray(features)) {
     throw new Error('Las características del servicio deben ser una lista.')

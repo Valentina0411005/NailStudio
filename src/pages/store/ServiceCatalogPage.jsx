@@ -42,7 +42,7 @@ export function ServiceCatalogPage() {
         title={selectedCategory ? selectedCategory.name : 'Nuestros servicios'}
         description={
           selectedCategory?.description
-          || 'Explora los 12 servicios de manicure, pedicure y cuidado adicional. Precios y duraciones demostrativos.'
+          || 'Explora los 12 servicios de manicure, pedicure y cuidado adicional.'
         }
       />
       {data && (

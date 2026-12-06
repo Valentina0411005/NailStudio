@@ -50,12 +50,9 @@ export function LoginPage() {
       <StorePageHeading
         eyebrow="Tu espacio NailStudio"
         title="Iniciar sesión"
-        description="Inicia sesión con una cuenta creada en esta ejecución de prueba."
+        description="Ingresa a tu cuenta de NailStudio."
       />
       <section className="account-form-card">
-        <Alert variant="light">
-          Modo de prueba en memoria: registra primero una cuenta. Usa credenciales ficticias; la sesión se borra al recargar o cerrar la aplicación.
-        </Alert>
         <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
           <FormField
             autoComplete="off"
@@ -81,13 +78,13 @@ export function LoginPage() {
           />
           {feedback && <Alert variant={feedback.variant}>{feedback.message}</Alert>}
           <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
-            {isSubmitting ? 'Ingresando…' : 'Iniciar sesión de prueba'}
+            {isSubmitting ? 'Ingresando…' : 'Iniciar sesión'}
           </button>
         </Form>
         <nav className="account-form-links" aria-label="Opciones de cuenta">
           <Link to="/account/recovery">¿Olvidaste tu contraseña?</Link>
-          <Link to="/account/register">Abrir formulario de registro</Link>
-          <Link to="/account/profile">Ver perfil y reservas de ejemplo</Link>
+          <Link to="/account/register">Crea tu cuenta</Link>
+          <Link to="/account/profile">Ver perfil y reservas</Link>
         </nav>
       </section>
     </div>

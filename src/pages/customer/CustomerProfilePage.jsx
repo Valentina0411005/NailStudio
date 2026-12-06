@@ -66,32 +66,29 @@ export function CustomerProfilePage() {
     <div className="content-container store-page-content">
       <StorePageHeading
         eyebrow="Área de clientes"
-        title={isAuthenticated ? 'Mi perfil de prueba' : 'Mi perfil (demostración)'}
-        description={isAuthenticated
-          ? 'Sesión ficticia mantenida solo en memoria hasta recargar o cerrar la aplicación.'
-          : 'Información de muestra en memoria. Esta vista no representa una cuenta autenticada.'}
+        title="Mi perfil"
       />
-      {state.kind === 'loading' && <LoadingState label="Cargando perfil de ejemplo..." />}
+      {state.kind === 'loading' && <LoadingState label="Cargando perfil..." />}
       {state.kind === 'error' && <ErrorState error={state.error} />}
       {state.kind === 'ready' && profile && (
         <div className="customer-profile-layout">
           <Card className="customer-profile-card">
             <span className="profile-monogram" aria-hidden="true">N</span>
             <div>
-              <p className="profile-label">{isAuthenticated ? 'Cuenta temporal de prueba' : 'Datos de demostración'}</p>
+              <p className="profile-label">Cuenta</p>
               <h2>{profile.fullName}</h2>
               <dl className="profile-contact-details">
                 <div><dt>Correo</dt><dd>{profile.email}</dd></div>
                 <div><dt>Teléfono</dt><dd>{profile.phone}</dd></div>
               </dl>
               {isAuthenticated
-                ? <button className="btn btn-outline-secondary" onClick={logout} type="button">Cerrar sesión de prueba</button>
-                : <Link to="/account/login">Iniciar sesión de prueba</Link>}
+                ? <button className="btn btn-outline-secondary" onClick={logout} type="button">Cerrar sesión</button>
+                : <Link to="/account/login">Iniciar sesión</Link>}
             </div>
           </Card>
 
           <section className="profile-history-section">
-            <h2>Historial de ejemplo</h2>
+            <h2>Historial de reservas</h2>
             <div className="row g-3">
               {profile.reservations.map((reservation) => (
                 <div className="col-md-6" key={reservation.id}>
@@ -138,8 +135,8 @@ export function CustomerProfilePage() {
       )}
       {state.kind === 'ready' && !profile && (
         <EmptyState
-          title="No hay perfil de ejemplo"
-          message="No se encontró la información de demostración en memoria."
+          title="No hay perfil disponible"
+          message="No se encontró la información del perfil."
           linkTo="/"
         />
       )}

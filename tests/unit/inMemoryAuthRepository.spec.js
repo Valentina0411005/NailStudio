@@ -29,7 +29,7 @@ describe('createInMemoryAuthRepository', () => {
     await repository.register(registration)
 
     await expectAsync(repository.register(registration))
-      .toBeRejectedWithError(/Ya existe una cuenta de prueba/)
+      .toBeRejectedWithError(/Ya existe una cuenta con ese correo/)
     await expectAsync(repository.login({ email: registration.email, password: 'wrong-password' }))
       .toBeRejectedWithError(/Correo o contraseña incorrectos/)
   })

@@ -7,7 +7,7 @@ const footerLinks = [
   { label: 'Nosotros', to: '/about' },
   { label: 'Blog', to: '/blog' },
   { label: 'Contacto', to: '/contact' },
-  { label: 'Perfil de cliente (demo)', to: '/account/profile' },
+  { label: 'Perfil de cliente', to: '/account/profile' },
 ]
 const currentYear = new Date().getFullYear()
 
@@ -21,7 +21,6 @@ export function StoreFooter() {
             <span className="brand-wordmark">{siteConfig.name}</span>
           </Link>
           <p>{siteConfig.description}</p>
-          <p className="footer-demo-note">Información de contacto y horarios demostrativos.</p>
           <p className="footer-demo-note">
             Foto de pedicure: <a href="https://unsplash.com/photos/aBUCQtLcMDQ" rel="noreferrer" target="_blank">Konstantin Shmatov / Unsplash</a>.
           </p>
@@ -53,7 +52,7 @@ export function StoreFooter() {
             <li><a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a></li>
             <li><a href={`tel:${siteConfig.contact.phoneLink}`}>{siteConfig.contact.phone}</a></li>
           </ul>
-          <h3 className="footer-subheading">Horario de ejemplo</h3>
+          <h3 className="footer-subheading">Horario</h3>
           <ul className="footer-hours-list">
             {siteConfig.openingHours.map((item) => (
               <li key={item.days}>

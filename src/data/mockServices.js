@@ -108,7 +108,7 @@ export const mockServices = [
     id: 'pedicure-spa',
     name: 'Pedicure spa',
     description: 'Un momento de cuidado para pies con exfoliación e hidratación.',
-    fullDescription: 'Experiencia de cuidado estético que combina atención de uñas, exfoliación e hidratación de pies. Los productos y pasos específicos son demostrativos y se deben adaptar a las necesidades de cada persona.',
+    fullDescription: 'Experiencia de cuidado estético que combina atención de uñas, exfoliación e hidratación de pies.',
     durationMinutes: 90,
     price: 34000,
     image: pedicureImage,

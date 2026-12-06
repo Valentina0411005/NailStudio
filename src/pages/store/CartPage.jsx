@@ -21,7 +21,7 @@ export function CartPage() {
       <StorePageHeading
         eyebrow="Solicitud de reserva"
         title="Mis reservas"
-        description="Revisa los servicios que quieres incluir en una solicitud de reserva demostrativa."
+        description="Revisa los servicios que quieres incluir en una solicitud de reserva."
       />
       {items.length === 0 ? (
         <EmptyState
@@ -49,9 +49,8 @@ export function CartPage() {
                   onChange={(event) => setDemoDiscount(event.target.checked)}
                   type="checkbox"
                 />
-                <span>Aplicar descuento demostrativo del 10%</span>
+                <span>Aplicar descuento del 10%</span>
               </label>
-              <p>Este descuento solo ilustra el desglose y no representa una promoción vigente.</p>
             </div>
           </div>
           <aside className="col-lg-5">

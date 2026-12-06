@@ -21,7 +21,7 @@ describe('in-memory reservation repository', () => {
     const retrieved = await repository.getById(reservation.id)
 
     expect(reservation.status).toBe('Pendiente de confirmación')
-    expect(reservation.paymentStatus).toBe('No se procesó ningún pago')
+    expect(reservation.paymentStatus).toBe('Pendiente')
     expect(reservation.customer.password).toBeUndefined()
     expect(retrieved.items[0].name).toBe('Manicure')
     expect(await repository.getAll()).toHaveSize(1)

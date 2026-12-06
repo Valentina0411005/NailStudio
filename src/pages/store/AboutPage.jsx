@@ -16,7 +16,6 @@ export function AboutPage() {
         <div className="about-page-hero">
           <div className="about-page-monogram" aria-hidden="true">NS</div>
           <div>
-            <StatusBadge variant="gold">Presentación demostrativa</StatusBadge>
             <p>{aboutContent.history}</p>
             <p>{aboutContent.experience}</p>
           </div>

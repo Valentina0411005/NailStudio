@@ -18,7 +18,7 @@ function ensureUniqueEmail(email, users, excludedId) {
   const alreadyExists = users.some(
     (user) => user.id !== excludedId && user.email.toLowerCase() === normalizedEmail,
   )
-  if (alreadyExists) throw new Error('Ya existe un usuario de demostración con ese correo.')
+  if (alreadyExists) throw new Error('Ya existe un usuario con ese correo.')
 }
 
 function validateRole(role) {

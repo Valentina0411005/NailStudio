@@ -39,17 +39,14 @@ export function OrderSummary({
           <dd>{formatCurrency(subtotal)}</dd>
         </div>
         <div>
-          <dt>Descuento demostrativo</dt>
+          <dt>Descuento</dt>
           <dd>-{formatCurrency(discount)}</dd>
         </div>
         <div className="order-total">
-          <dt>Total demostrativo</dt>
+          <dt>Total</dt>
           <dd>{formatCurrency(total)}</dd>
         </div>
       </dl>
-      <p className="order-demo-note">
-        Precios de ejemplo. No se realizará ningún cobro ni se confirmará una cita real.
-      </p>
     </Card>
   )
 }

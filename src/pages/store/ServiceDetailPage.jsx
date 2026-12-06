@@ -67,7 +67,7 @@ export function ServiceDetailPage() {
           </div>
           <p className="service-detail-description">{service.fullDescription}</p>
           <div className="service-detail-stats">
-            <div><span>Precio demostrativo</span><strong>{formatCurrency(service.price)}</strong></div>
+            <div><span>Precio</span><strong>{formatCurrency(service.price)}</strong></div>
             <div><span>Duración estimada</span><strong>{service.durationMinutes} minutos</strong></div>
           </div>
           <h2>¿Qué incluye?</h2>
@@ -78,9 +78,6 @@ export function ServiceDetailPage() {
             <ServiceSelectionButton service={service} />
             <Link className="service-detail-link" to="/services">Volver al catálogo</Link>
           </div>
-          <p className="demo-price-note">
-            Precios y duración presentados como referencia demostrativa; pueden cambiar.
-          </p>
         </div>
       </div>
       {relatedServices.length > 0 && (

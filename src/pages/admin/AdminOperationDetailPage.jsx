@@ -14,7 +14,7 @@ export function AdminOperationDetailPage() {
 
   return (
     <>
-      <AdminPageHeader title="Detalle de operación" description="Información de demostración; no hay disponibilidad ni pagos reales." />
+      <AdminPageHeader title="Detalle de operación" />
       <AdminFeedback isLoading={isLoading} error={error}>
         {!operation ? (
           <p className="admin-empty-message">No se encontró la operación solicitada.</p>
@@ -44,11 +44,10 @@ export function AdminOperationDetailPage() {
                   </div>
                 ))}
                 <div className="admin-operation-total">
-                  <span>Total demostrativo</span>
+                  <span>Total</span>
                   <strong>{formatAdminCurrency(operation.total)}</strong>
                 </div>
               </div>
-              <p className="admin-muted-note">Esta vista no confirma una reserva ni procesa un pago.</p>
               <Link className="btn btn-outline-brand studio-button" to="/admin/operations">Volver a operaciones</Link>
             </div>
           </section>

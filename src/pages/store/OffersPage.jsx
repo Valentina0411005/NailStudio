@@ -3,7 +3,6 @@ import { ErrorState } from '../../components/ErrorState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { PromotionCard } from '../../components/PromotionCard.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
-import { Alert } from '../../components/ui/Alert.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { promotionRepository } from '../../services/promotionRepository.js'
 
@@ -16,11 +15,8 @@ export function OffersPage() {
       <StorePageHeading
         eyebrow="Beneficios especiales"
         title="Ofertas"
-        description="Promociones de ejemplo con valores y fechas demostrativas."
+        description="Descubre nuestras promociones."
       />
-      <Alert variant="light">
-        Estas promociones son datos de demostración. No representan descuentos vigentes ni una oferta de compra.
-      </Alert>
       {isLoading && <LoadingState label="Cargando promociones..." />}
       {error && <ErrorState error={error} />}
       {promotions && (

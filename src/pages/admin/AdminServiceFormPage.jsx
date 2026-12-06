@@ -88,7 +88,6 @@ export function AdminServiceFormPage() {
     <>
       <AdminPageHeader
         title={isEditing ? 'Editar servicio' : 'Crear servicio'}
-        description="Los cambios se mantienen en memoria y no se envían a un servidor."
       />
       {isLoading && <LoadingState />}
       {error && <Alert variant="danger">No se pudieron cargar los datos: {error.message}</Alert>}
@@ -109,13 +108,12 @@ export function AdminServiceFormPage() {
                 {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
               </select>
             </div>
-            <FormField id="service-price" name="price" label="Precio demostrativo (CLP)" type="number" min="1" step="1" value={values.price} onChange={updateField} required />
+            <FormField id="service-price" name="price" label="Precio (CLP)" type="number" min="1" step="1" value={values.price} onChange={updateField} required />
             <FormField id="service-duration" name="durationMinutes" label="Duración estimada (minutos)" type="number" min="1" step="1" value={values.durationMinutes} onChange={updateField} required />
             <FormField
               id="service-image"
               name="image"
               label="Fotografía (URL o ruta)"
-              helpText="Se muestra como imagen de referencia; no se carga a ningún servidor."
               value={values.image}
               onChange={updateField}
               required

@@ -64,7 +64,6 @@ export function AdminUserFormPage() {
     <>
       <AdminPageHeader
         title={isEditing ? 'Editar usuario' : 'Crear usuario'}
-        description="Datos de demostración en memoria. No se almacenan contraseñas ni tokens."
       />
       {isLoading && <LoadingState />}
       {error && <Alert variant="danger">No se pudo cargar el usuario: {error.message}</Alert>}
@@ -94,7 +93,6 @@ export function AdminUserFormPage() {
               </div>
             )}
           </div>
-          <Alert variant="info">La contraseña no forma parte de este formulario y no se conserva información de autenticación.</Alert>
           <div className="admin-inline-actions">
             <Button type="submit">{isEditing ? 'Guardar cambios' : 'Crear usuario'}</Button>
             <Link className="btn btn-outline-brand studio-button" to="/admin/users">Cancelar</Link>

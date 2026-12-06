@@ -97,7 +97,7 @@ describe('form and modal components', () => {
     submitForm()
     await flushAsyncUpdates()
 
-    expect(container.textContent).toContain('Cuenta de prueba creada en memoria.')
+    expect(container.textContent).toContain('Cuenta creada correctamente.')
     expect(container.querySelector('#register-password').value).toBe('')
     expect(container.querySelector('#register-confirm-password').value).toBe('')
     expect(await authRepository.getSession()).toBeNull()
@@ -142,7 +142,7 @@ describe('form and modal components', () => {
     await flushAsyncUpdates()
     await flushAsyncUpdates()
 
-    expect(container.textContent).toContain('Cuenta temporal de prueba')
+    expect(container.textContent).toContain('Cuenta')
     expect(container.textContent).toContain('Cliente Perfil')
     flushSync(() => container.querySelector('button[type="button"]').click())
     await flushAsyncUpdates()
@@ -151,7 +151,7 @@ describe('form and modal components', () => {
   })
 
   it('validates contact fields and shows a success receipt without external submission', async () => {
-    spyOn(contactRepository, 'submit').and.returnValue(Promise.resolve({ id: 'demo-contact-test' }))
+    spyOn(contactRepository, 'submit').and.returnValue(Promise.resolve({ id: 'contact-test' }))
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(ContactPage)))
     })
@@ -174,7 +174,7 @@ describe('form and modal components', () => {
       subject: 'Consulta',
       message: 'Quiero conocer más detalles.',
     })
-    expect(container.textContent).toContain('referencia demo-contact-test')
+    expect(container.textContent).toContain('referencia contact-test')
     expect(container.querySelector('#contact-name').value).toBe('')
   })
 

@@ -60,15 +60,10 @@ export function ContactPage() {
       <StorePageHeading
         eyebrow="Estamos para escucharte"
         title="Contacto"
-        description="Escríbenos tus consultas. Este formulario funciona como demostración local y no envía datos a un servidor."
+        description="Escríbenos tus consultas."
       />
       <div className="contact-page-grid">
         <Card className="contact-form-card">
-          <div className="contact-demo-alert">
-            <Alert variant="light">
-              Simulación local: el mensaje solo permanece en memoria durante esta sesión y no se envía al backend.
-            </Alert>
-          </div>
           <Form noValidate onSubmit={handleSubmit}>
             <FormField
               autoComplete="name"
@@ -125,26 +120,25 @@ export function ContactPage() {
             )}
             {status.kind === 'success' && (
               <Alert variant="success">
-                Mensaje registrado en esta demostración local (referencia {status.receipt.id}). No se envió a un servidor.
+                Mensaje registrado (referencia {status.receipt.id}).
               </Alert>
             )}
             {status.kind === 'error' && <ErrorState error={status.error} />}
             <button className="btn btn-brand studio-button" disabled={status.kind === 'submitting'} type="submit">
-              {status.kind === 'submitting' ? 'Procesando...' : 'Enviar mensaje de prueba'}
+              {status.kind === 'submitting' ? 'Procesando...' : 'Enviar mensaje'}
             </button>
           </Form>
         </Card>
 
         <aside className="contact-details">
-          <h2>Información de ejemplo</h2>
-          <p>Estos datos son demostrativos y se deben reemplazar por la información oficial del negocio.</p>
+          <h2>Información de contacto</h2>
           <Card className="contact-detail-card">
             <h3>Escríbenos o llámanos</h3>
             <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
             <a href={`tel:${siteConfig.contact.phoneLink}`}>{siteConfig.contact.phone}</a>
           </Card>
           <Card className="contact-detail-card">
-            <h3>Horarios de atención de ejemplo</h3>
+            <h3>Horarios de atención</h3>
             <ul className="contact-hours">
               {siteConfig.openingHours.map((item) => (
                 <li key={item.days}><span>{item.days}</span><span>{item.hours}</span></li>

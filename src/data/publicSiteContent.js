@@ -28,24 +28,24 @@ export const businessBenefits = [
 export const demoTestimonials = [
   {
     quote: '“Me encantó el cuidado en cada detalle y el ambiente tan tranquilo.”',
-    author: 'Opinión demostrativa',
+    author: 'Opinión',
     service: 'Manicure',
   },
   {
     quote: '“Un momento para mí, con una atención amable y delicada.”',
-    author: 'Opinión demostrativa',
+    author: 'Opinión',
     service: 'Cuidado personal',
   },
   {
     quote: '“Encontré una opción que se ajustó a lo que estaba buscando.”',
-    author: 'Opinión demostrativa',
+    author: 'Opinión',
     service: 'Pedicure',
   },
 ]
 
 export const aboutContent = {
   history:
-    'NailStudio nace como una propuesta para reunir el cuidado de manos y pies con una experiencia serena y cercana. Esta historia es demostrativa y se podrá ajustar a los antecedentes reales del negocio.',
+    'NailStudio nace como una propuesta para reunir el cuidado de manos y pies con una experiencia serena y cercana.',
   mission:
     'Ofrecer un espacio de cuidado estético atento, donde cada persona pueda elegir servicios y detalles de acuerdo con sus preferencias.',
   vision:

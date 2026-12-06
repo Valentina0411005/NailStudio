@@ -47,7 +47,7 @@ describe('AppRoutes', () => {
       )
     })
 
-    const roleSelector = container.querySelector('[aria-label="Cambiar rol de demostración"]')
+    const roleSelector = container.querySelector('[aria-label="Cambiar rol"]')
     roleSelector.value = 'seller'
     flushSync(() => roleSelector.dispatchEvent(new Event('change', { bubbles: true })))
 
@@ -67,7 +67,7 @@ describe('AppRoutes', () => {
       )
     })
 
-    const roleSelector = container.querySelector('[aria-label="Cambiar rol de demostración"]')
+    const roleSelector = container.querySelector('[aria-label="Cambiar rol"]')
     roleSelector.value = 'seller'
     flushSync(() => roleSelector.dispatchEvent(new Event('change', { bubbles: true })))
     expect(container.textContent).toContain('Acceso limitado')
@@ -86,7 +86,7 @@ describe('AppRoutes', () => {
       )
     })
 
-    const editRoleSelector = container.querySelector('[aria-label="Cambiar rol de demostración"]')
+    const editRoleSelector = container.querySelector('[aria-label="Cambiar rol"]')
     editRoleSelector.value = 'seller'
     flushSync(() => editRoleSelector.dispatchEvent(new Event('change', { bubbles: true })))
     expect(container.textContent).toContain('Acceso limitado')

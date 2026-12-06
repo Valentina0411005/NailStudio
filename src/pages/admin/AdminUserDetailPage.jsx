@@ -14,7 +14,7 @@ export function AdminUserDetailPage() {
 
   return (
     <>
-      <AdminPageHeader title="Detalle del usuario" description="Perfil de usuario demostrativo, sin datos de autenticación." />
+      <AdminPageHeader title="Detalle del usuario" />
       <AdminFeedback isLoading={isLoading} error={error}>
         {!user ? (
           <p className="admin-empty-message">No se encontró el usuario solicitado.</p>
@@ -31,9 +31,8 @@ export function AdminUserDetailPage() {
               <dl className="admin-detail-list">
                 <div><dt>Correo electrónico</dt><dd>{user.email}</dd></div>
                 <div><dt>Teléfono</dt><dd>{user.phone}</dd></div>
-                <div><dt>Fecha de registro demo</dt><dd>{formatAdminDate(user.createdAt)}</dd></div>
+                <div><dt>Fecha de registro</dt><dd>{formatAdminDate(user.createdAt)}</dd></div>
               </dl>
-              <p className="admin-muted-note">No se muestran ni se guardan contraseñas o tokens.</p>
               <div className="admin-inline-actions">
                 <Link className="btn btn-brand studio-button" to={`/admin/users/${user.id}/edit`}>Editar usuario</Link>
                 <Link className="btn btn-outline-brand studio-button" to="/admin/users">Volver a usuarios</Link>

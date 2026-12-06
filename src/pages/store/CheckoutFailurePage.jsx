@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 
-const defaultMessage = 'Este estado de error es un ejemplo para preparar el flujo ante una futura respuesta fallida del backend.'
+const defaultMessage = 'No pudimos registrar la solicitud. Intenta nuevamente.'
 
 export function CheckoutFailurePage() {
   const location = useLocation()
@@ -16,7 +16,7 @@ export function CheckoutFailurePage() {
         description="Puedes revisar tus reservas e intentarlo de nuevo."
       />
       <Alert variant="warning">
-        {message} No se confirmó una reserva y no se procesó ningún pago.
+        {message}
       </Alert>
       <div className="checkout-failure-actions">
         <Link className="btn btn-brand studio-button" to="/checkout">Volver a intentar</Link>

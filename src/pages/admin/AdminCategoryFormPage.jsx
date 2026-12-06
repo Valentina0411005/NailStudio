@@ -55,7 +55,6 @@ export function AdminCategoryFormPage() {
     <>
       <AdminPageHeader
         title={isEditing ? 'Editar categoría' : 'Crear categoría'}
-        description="Las categorías se mantienen en memoria durante esta ejecución."
       />
       {isLoading && <LoadingState />}
       {error && <Alert variant="danger">No se pudo cargar la categoría: {error.message}</Alert>}

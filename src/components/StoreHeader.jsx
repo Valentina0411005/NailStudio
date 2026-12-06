@@ -128,7 +128,7 @@ export function StoreHeader() {
             </ul>
             <dl className="cart-modal-totals">
               <div><dt>Subtotal</dt><dd>{formatCurrency(subtotal)}</dd></div>
-              <div><dt>Descuento demostrativo</dt><dd>-{formatCurrency(discount)}</dd></div>
+              <div><dt>Descuento</dt><dd>-{formatCurrency(discount)}</dd></div>
               <div><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
             </dl>
             <div className="cart-modal-actions">

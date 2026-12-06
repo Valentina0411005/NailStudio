@@ -60,7 +60,7 @@ export function AdminServicesPage() {
     <>
       <AdminPageHeader
         title="Servicios"
-        description="Consulta y administra el catálogo de servicios en memoria."
+        description="Consulta y administra el catálogo de servicios."
         action={isAdministrator && (
           <Link className="btn btn-brand studio-button" to="/admin/services/new">Crear servicio</Link>
         )}
@@ -100,7 +100,7 @@ export function AdminServicesPage() {
                 <tr>
                   <th scope="col">Servicio</th>
                   <th scope="col">Categoría</th>
-                  <th scope="col">Precio demo</th>
+                  <th scope="col">Precio</th>
                   <th scope="col">Duración</th>
                   <th scope="col">Estado</th>
                   <th scope="col"><span className="visually-hidden">Acciones</span></th>
@@ -151,7 +151,6 @@ export function AdminServicesPage() {
       </AdminFeedback>
       <Modal open={Boolean(deleteId)} title="Eliminar servicio" onClose={() => setDeleteId(null)}>
         {actionError && <Alert variant="danger">{actionError}</Alert>}
-        <p>Esta acción lo quitará del catálogo en memoria durante esta ejecución.</p>
         <div className="admin-inline-actions">
           <Button variant="outline-brand" onClick={() => setDeleteId(null)}>Cancelar</Button>
           <Button variant="brand" onClick={deleteService}>Confirmar eliminación</Button>

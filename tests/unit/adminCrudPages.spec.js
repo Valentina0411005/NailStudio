@@ -79,7 +79,7 @@ describe('administrative CRUD pages', () => {
     setFieldValue('#user-role-filter', 'customer')
     setFieldValue('#user-status-filter', 'Inactivo')
     expect(container.querySelectorAll('tbody tr').length).toBe(1)
-    expect(container.textContent).toContain('Camila Ejemplo')
+    expect(container.textContent).toContain('Camila')
   })
 
   it('requires confirmation and delegates user deletion to its repository', async () => {
@@ -90,7 +90,7 @@ describe('administrative CRUD pages', () => {
     await waitForData()
 
     const userRow = [...container.querySelectorAll('tr')]
-      .find((row) => row.textContent.includes('Administración Demo'))
+      .find((row) => row.textContent.includes('Administración'))
     expect(userRow).toBeTruthy()
     flushSync(() => [...userRow.querySelectorAll('button')]
       .find((button) => button.textContent.trim() === 'Eliminar').click())

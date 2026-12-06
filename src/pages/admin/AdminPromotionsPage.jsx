@@ -43,7 +43,7 @@ export function AdminPromotionsPage() {
     <>
       <AdminPageHeader
         title="Promociones"
-        description="Gestiona precios y fechas promocionales de demostración."
+        description="Gestiona precios y fechas promocionales."
         action={<Link className="btn btn-brand studio-button" to="/admin/promotions/new">Crear promoción</Link>}
       />
       <AdminFeedback isLoading={isLoading} error={error} actionError={deleteId ? '' : actionError}>
@@ -55,7 +55,7 @@ export function AdminPromotionsPage() {
               <thead>
                 <tr>
                   <th scope="col">Promoción</th>
-                  <th scope="col">Precios demo</th>
+                  <th scope="col">Precios</th>
                   <th scope="col">Vigencia</th>
                   <th scope="col">Estado</th>
                   <th scope="col"><span className="visually-hidden">Acciones</span></th>
@@ -71,7 +71,7 @@ export function AdminPromotionsPage() {
                     <td>
                       <span className="admin-price-current">{formatAdminCurrency(promotion.promotionalPrice)}</span>
                       <span className="admin-table-secondary">
-                        <s>{formatAdminCurrency(promotion.originalPrice)}</s> · {promotion.discountPercent}% demo
+                        <s>{formatAdminCurrency(promotion.originalPrice)}</s> · {promotion.discountPercent}%
                       </span>
                     </td>
                     <td>{formatAdminDate(promotion.startDate)} – {formatAdminDate(promotion.endDate)}</td>
@@ -98,7 +98,7 @@ export function AdminPromotionsPage() {
         {actionError && <Alert variant="danger">{actionError}</Alert>}
         <p>
           {deletePromotion
-            ? `¿Eliminar la promoción ${deletePromotion.name}? Esta acción solo afecta los datos de demostración en memoria.`
+            ? `¿Eliminar la promoción ${deletePromotion.name}?`
             : 'La promoción seleccionada ya no está disponible.'}
         </p>
         <div className="admin-inline-actions">

@@ -30,7 +30,7 @@ function SellerDashboard() {
       <section className="admin-welcome-panel">
         <span className="admin-welcome-mark" aria-hidden="true">N</span>
         <div>
-          <h2>Consulta de demostración</h2>
+          <h2>Consulta</h2>
           <p>No se muestran estadísticas administrativas ni acciones de gestión en este rol.</p>
           <div className="admin-inline-actions">
             <Link className="btn btn-brand studio-button" to="/admin/services">Ver servicios</Link>
@@ -58,7 +58,7 @@ export function AdminHomePage() {
   if (role !== ADMIN_ROLES.administrator) {
     return (
       <>
-        <AdminPageHeader title="Panel administrativo" description="La selección de rol es solo una demostración visual." />
+        <AdminPageHeader title="Panel administrativo" />
         <Alert variant="info">El rol Cliente utiliza la tienda pública y su perfil, no las estadísticas administrativas.</Alert>
       </>
     )
@@ -71,7 +71,7 @@ export function AdminHomePage() {
   const pendingCount = operations.filter((operation) => operation.status.toLowerCase().includes('pendient')).length
   const confirmedCount = operations.filter((operation) => operation.status.toLowerCase().includes('confirm')).length
   const demoSales = operations
-    .filter((operation) => operation.status === 'Finalizada (demo)')
+    .filter((operation) => operation.status === 'Finalizada')
     .reduce((sum, operation) => sum + operation.total, 0)
   const serviceCounts = operations.reduce((counts, operation) => {
     operation.services.forEach((service) => {
@@ -88,27 +88,23 @@ export function AdminHomePage() {
     <>
       <AdminPageHeader
         title="Panel administrativo"
-        description="Indicadores basados exclusivamente en datos de ejemplo en memoria."
       />
-      <Alert variant="warning">
-        Todas las cifras son demostrativas. Las ventas no representan cobros y los registros no confirman disponibilidad.
-      </Alert>
       <AdminFeedback isLoading={isLoading} error={error}>
-        <section className="admin-metric-grid" aria-label="Indicadores de ejemplo">
-          <article className="admin-metric-card"><span>Total de servicios</span><strong>{services.length}</strong><small>Catálogo en memoria</small></article>
-          <article className="admin-metric-card"><span>Total de usuarios</span><strong>{users.length}</strong><small>Perfiles demostrativos</small></article>
-          <article className="admin-metric-card"><span>Reservas de hoy</span><strong>{todaysOperations.length}</strong><small>Registros de ejemplo</small></article>
-          <article className="admin-metric-card"><span>Pendientes</span><strong>{pendingCount}</strong><small>Estado demostrativo</small></article>
-          <article className="admin-metric-card"><span>Confirmadas</span><strong>{confirmedCount}</strong><small>No implica confirmación real</small></article>
-          <article className="admin-metric-card"><span>Ventas demo</span><strong>{formatAdminCurrency(demoSales)}</strong><small>Sin cobros procesados</small></article>
+        <section className="admin-metric-grid" aria-label="Indicadores">
+          <article className="admin-metric-card"><span>Total de servicios</span><strong>{services.length}</strong><small>Catálogo</small></article>
+          <article className="admin-metric-card"><span>Total de usuarios</span><strong>{users.length}</strong><small>Perfiles</small></article>
+          <article className="admin-metric-card"><span>Reservas de hoy</span><strong>{todaysOperations.length}</strong><small>Registros</small></article>
+          <article className="admin-metric-card"><span>Pendientes</span><strong>{pendingCount}</strong></article>
+          <article className="admin-metric-card"><span>Confirmadas</span><strong>{confirmedCount}</strong></article>
+          <article className="admin-metric-card"><span>Ventas</span><strong>{formatAdminCurrency(demoSales)}</strong></article>
         </section>
         <div className="admin-dashboard-grid">
           <section className="admin-panel-card">
             <div className="admin-panel-heading">
-              <div><h2>Servicios más solicitados</h2><p>Conteo de registros de ejemplo</p></div>
+              <div><h2>Servicios más solicitados</h2><p>Conteo de registros</p></div>
             </div>
             {mostRequestedServices.length === 0 ? (
-              <p className="admin-empty-message">Aún no hay operaciones demostrativas.</p>
+              <p className="admin-empty-message">Aún no hay operaciones.</p>
             ) : (
               <div className="admin-chart-list" aria-label="Servicios más solicitados">
                 {mostRequestedServices.map(([name, count]) => (
@@ -125,7 +121,7 @@ export function AdminHomePage() {
           </section>
           <section className="admin-panel-card">
             <div className="admin-panel-heading">
-              <div><h2>Actividad reciente</h2><p>Reservas y operaciones de demostración</p></div>
+              <div><h2>Actividad reciente</h2><p>Reservas y operaciones</p></div>
               <Link className="admin-text-action" to="/admin/operations">Ver todas</Link>
             </div>
             <div className="admin-activity-list">
