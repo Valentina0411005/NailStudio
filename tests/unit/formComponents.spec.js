@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { Modal } from '../../src/components/ui/Modal.jsx'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePage.jsx'
+import { StoreHomePage } from '../../src/pages/store/StoreHomePage.jsx'
 import { AppRoutes } from '../../src/routes/AppRoutes.jsx'
 import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
 import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
@@ -83,6 +84,24 @@ describe('form and modal components', () => {
     expect(container.textContent).toContain('Ingresa tu correo electrónico.')
     expect(container.textContent).toContain('Debes aceptar los términos y condiciones.')
     expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull()
+  })
+
+  it('shows only the requested showcase sections on the home page', async () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(StoreHomePage)))
+    })
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Tu próximo momento comienza aquí')
+    expect(container.textContent).toContain('Descubre el servicio ideal para ti.')
+    expect(container.textContent).toContain('Palabras que inspiran')
+    expect(container.textContent).toContain('Una experiencia que se siente')
+    expect(container.textContent).toContain('Detalles que nos inspiran')
+    expect(container.textContent).toContain('Encuentra tu categoría')
+    expect(container.querySelector('.home-services-section')).toBeNull()
+    expect(container.querySelector('.home-offers-section')).toBeNull()
+    expect(container.querySelector('.home-blog-section')).toBeNull()
+    expect(container.querySelector('.home-intro')).toBeNull()
   })
 
   it('shows Google sign-in and asks for its client ID before opening the account picker', async () => {

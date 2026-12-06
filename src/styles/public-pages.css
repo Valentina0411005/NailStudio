@@ -77,19 +77,10 @@
 
 .home-hero-copy > p:not(.section-eyebrow) {
   max-width: 28rem;
-  margin: 1.2rem 0 1.6rem;
+  margin: 1.2rem 0 0;
   color: rgb(255 253 250 / 90%);
   font-size: 1rem;
   line-height: 1.8;
-}
-
-.home-hero-copy .btn-brand {
-  --bs-btn-color: #5e4144;
-  --bs-btn-bg: #f6e8e4;
-  --bs-btn-border-color: #f6e8e4;
-  --bs-btn-hover-color: #5e4144;
-  --bs-btn-hover-bg: #fffdfa;
-  --bs-btn-hover-border-color: #fffdfa;
 }
 
 .hero-image-caption {
