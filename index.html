@@ -6,6 +6,19 @@
     <meta name="theme-color" content="#fff7f6" />
     <meta name="description" content="NailStudio, servicios profesionales de manicure y pedicure." />
     <title>NailStudio</title>
+    <script>
+      if (window.location.search[1] === '/') {
+        const decodedRoute = window.location.search.slice(1)
+          .split('&')
+          .map((part) => part.replace(/~and~/g, '&'))
+          .join('?')
+        window.history.replaceState(
+          null,
+          null,
+          window.location.pathname.slice(0, -1) + decodedRoute + window.location.hash,
+        )
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

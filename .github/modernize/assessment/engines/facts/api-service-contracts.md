@@ -15,7 +15,7 @@ No se encontraron definiciones reales de endpoints en el frontend. La siguiente 
 
 | Service | Method | Path | Request Type | Response Type |
 |---|---|---|---|---|
-| Authentication | TBD | TBD | Login, registration, logout, session and recovery DTOs TBD | Session/user/role DTOs TBD |
+| Authentication | TBD | TBD | Login, registration, Google sign-in/registration, logout, session and recovery DTOs TBD | Session/user/role DTOs TBD |
 | Users and roles | TBD | TBD | User filters and create/update/status DTOs TBD | User/role DTOs TBD; never return passwords |
 | Services | TBD | TBD | Filters, create/update/status DTOs TBD | Service collection/detail DTOs TBD |
 | Categories | TBD | TBD | Create/update DTOs TBD | Category collection/detail DTOs TBD |
@@ -26,6 +26,8 @@ No se encontraron definiciones reales de endpoints en el frontend. La siguiente 
 | Operations and reports | TBD | TBD | Date range, filters and pagination TBD | Operation rows and report aggregates TBD |
 
 The team must agree on URL/versioning, HTTP methods, request and response schemas, status codes, pagination, sorting, filters, date/time zone, currency, error envelope, and permission requirements before adding operation builders to `src/services/apiContracts.js`. Each agreed operation can provide a request builder and an optional response mapper so backend DTOs are translated to the current repository shape without changing pages.
+
+Google Identity Services can return a credential response to the frontend. The frontend passes that response in memory to `authentication.continueWithGoogle`; the request builder, endpoint, payload mapping, response mapping, and session behavior remain TBD. The backend must validate the Google credential and establish the application session. The frontend does not validate the token or persist it.
 
 ## Management & Observability Endpoints
 
@@ -47,7 +49,7 @@ The current frontend uses in-memory adapters. A centralized Axios client is prep
 
 The frontend should call one agreed public API boundary (for example, a backend gateway if the backend team chooses one), not individual internal microservice addresses. Whether a gateway exists, how it composes data, and internal synchronous/asynchronous communication are decisions for backend architecture.
 
-No authentication or authorization is currently performed by an API. The frontend has a deliberately fictitious in-memory account/session flow for usability testing; it is not secure and is cleared on reload. Frontend role visibility is not a security control. The backend must enforce authentication, ownership, and role permissions on every protected operation. Prefer a server-managed session using `HttpOnly`, `Secure`, and appropriate `SameSite` cookies if supported; coordinate CSRF protection and CORS before enabling `VITE_API_WITH_CREDENTIALS`. If the team chooses bearer JWTs instead, define token issue/refresh/revocation and a secure in-memory lifecycle; this frontend does not persist tokens in browser storage.
+No application authentication or authorization is currently performed by an API. Google Identity Services is prepared to return a credential to the frontend, but no backend endpoint or session contract is configured. Frontend role visibility is not a security control. The backend must validate Google credentials and enforce authentication, ownership, and role permissions on every protected operation. Prefer a server-managed session using `HttpOnly`, `Secure`, and appropriate `SameSite` cookies if supported; coordinate CSRF protection and CORS before enabling `VITE_API_WITH_CREDENTIALS`. If the team chooses bearer JWTs instead, define token issue/refresh/revocation and a secure in-memory lifecycle; this frontend does not persist tokens in browser storage.
 
 Backend validation is authoritative for prices, promotions, availability, reservation conflicts, payment status, and operation consistency. The frontend must display server errors and must not claim a reservation, discount, or payment succeeded before the backend confirms it.
 
@@ -56,7 +58,7 @@ Backend validation is authoritative for prices, promotions, availability, reserv
 1. Public API base URL, versioning, gateway boundary, CORS origins, and development environments.
 2. Endpoint paths and HTTP methods for the modules in the endpoint inventory.
 3. DTO schemas, response envelopes, validation errors, conflict responses, and pagination conventions.
-4. Login/session mechanism, cookie or JWT lifecycle, CSRF, logout, password recovery, and role/permission identifiers.
+4. Login/session mechanism, Google OAuth client and redirect or credential flow, cookie or JWT lifecycle, CSRF, logout, password recovery, and role/permission identifiers. Google account selection requires `VITE_GOOGLE_CLIENT_ID`; sign-in remains pending until the backend contract is agreed and configured.
 5. Reservation idempotency, availability query semantics, timezone, status transitions, cancellation rules, and customer ownership.
 6. Promotion application and authoritative pricing; the backend must return the final amounts.
 7. Payment provider ownership and lifecycle. No payment initiation or processing is present in this frontend.

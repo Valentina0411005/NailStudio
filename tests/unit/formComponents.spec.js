@@ -8,6 +8,7 @@ import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePag
 import { AppRoutes } from '../../src/routes/AppRoutes.jsx'
 import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
 import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
+import { GoogleAuthButton } from '../../src/components/GoogleAuthButton.jsx'
 import { ContactPage } from '../../src/pages/store/ContactPage.jsx'
 import { authRepository } from '../../src/services/authRepository.js'
 import { contactRepository } from '../../src/services/contactRepository.js'
@@ -36,8 +37,10 @@ function CheckoutHarness() {
 describe('form and modal components', () => {
   let container
   let root
+  let originalGoogle
 
   beforeEach(() => {
+    originalGoogle = window.google
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -47,6 +50,7 @@ describe('form and modal components', () => {
     await authRepository.logout()
     flushSync(() => root.unmount())
     container.remove()
+    window.google = originalGoogle
   })
 
   function setFieldValue(selector, value) {
@@ -79,6 +83,68 @@ describe('form and modal components', () => {
     expect(container.textContent).toContain('Ingresa tu correo electrónico.')
     expect(container.textContent).toContain('Debes aceptar los términos y condiciones.')
     expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull()
+  })
+
+  it('shows Google sign-in and asks for its client ID before opening the account picker', async () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(LoginPage)))
+    })
+
+    const googleButton = [...container.querySelectorAll('button')]
+      .find((button) => button.textContent.trim() === 'Ingresar con Google')
+    expect(googleButton).toBeTruthy()
+    flushSync(() => googleButton.click())
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Configura VITE_GOOGLE_CLIENT_ID')
+    expect(await authRepository.getSession()).toBeNull()
+  })
+
+  it('shows the Google registration option and asks for its client ID', async () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
+    })
+
+    const googleButton = [...container.querySelectorAll('button')]
+      .find((button) => button.textContent.trim() === 'Registrarse con Google')
+    expect(googleButton).toBeTruthy()
+    flushSync(() => googleButton.click())
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Configura VITE_GOOGLE_CLIENT_ID')
+    expect(await authRepository.getSession()).toBeNull()
+  })
+
+  it('passes the Google credential response to its caller without persisting it', async () => {
+    let credentialCallback
+    const identity = {
+      initialize: jasmine.createSpy('initialize').and.callFake((options) => {
+        credentialCallback = options.callback
+      }),
+      renderButton: jasmine.createSpy('renderButton').and.callFake((buttonContainer) => {
+        buttonContainer.textContent = 'Google'
+      }),
+    }
+    const onCredential = jasmine.createSpy('onCredential')
+    window.google = { accounts: { id: identity } }
+
+    flushSync(() => {
+      root.render(createElement(GoogleAuthButton, {
+        clientId: 'web-client-id.apps.googleusercontent.com',
+        label: 'Ingresar con Google',
+        onCredential,
+      }))
+    })
+    await flushAsyncUpdates()
+
+    expect(identity.initialize).toHaveBeenCalledWith(jasmine.objectContaining({
+      client_id: 'web-client-id.apps.googleusercontent.com',
+      auto_select: false,
+    }))
+    expect(identity.renderButton).toHaveBeenCalled()
+    const response = { credential: 'google-id-token', select_by: 'btn' }
+    flushSync(() => credentialCallback(response))
+    expect(onCredential).toHaveBeenCalledOnceWith(response)
   })
 
   it('registers a temporary account, logs into it, and clears both password fields', async () => {

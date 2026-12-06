@@ -16,9 +16,11 @@ describe('REST integration preparation', () => {
       VITE_DATA_SOURCE: 'rest',
       VITE_API_BASE_URL: 'https://api.example.test',
       VITE_API_WITH_CREDENTIALS: 'true',
+      VITE_GOOGLE_CLIENT_ID: 'web-client-id.apps.googleusercontent.com',
     })).toEqual(jasmine.objectContaining({
       dataSource: 'rest',
       baseUrl: 'https://api.example.test',
+      googleClientId: 'web-client-id.apps.googleusercontent.com',
       withCredentials: true,
     }))
   })
@@ -74,6 +76,20 @@ describe('REST integration preparation', () => {
     await expectAsync(repository.getAvailability()).toBeRejectedWithError(/Contrato REST pendiente/)
     expect(client.request).not.toHaveBeenCalled()
     expect(await repository.update()).toBeNull()
+  })
+
+  it('does not send Google credentials until the authentication contract is agreed', async () => {
+    const client = { request: jasmine.createSpy('request') }
+    const repository = createRestServiceRepository({
+      moduleName: 'authentication',
+      operations: ['continueWithGoogle'],
+      contracts: {},
+      client,
+    })
+
+    await expectAsync(repository.continueWithGoogle({ credential: 'google-id-token' }))
+      .toBeRejectedWithError(/authentication\.continueWithGoogle/)
+    expect(client.request).not.toHaveBeenCalled()
   })
 
   it('allows an agreed response DTO to be mapped to the existing repository shape', async () => {

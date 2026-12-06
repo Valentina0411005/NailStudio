@@ -12,6 +12,7 @@ export function createApiConfig(environment = {}) {
   return Object.freeze({
     dataSource,
     baseUrl,
+    googleClientId: (environment.VITE_GOOGLE_CLIENT_ID || '').trim(),
     timeoutMs: 10000,
     withCredentials: environment.VITE_API_WITH_CREDENTIALS === 'true',
   })

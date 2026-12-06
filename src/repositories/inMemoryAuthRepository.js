@@ -42,6 +42,9 @@ export function createInMemoryAuthRepository() {
       currentUser = publicAccount(account)
       return { ...currentUser }
     },
+    async continueWithGoogle() {
+      throw new Error('La autenticación con Google requiere el contrato del backend.')
+    },
     async logout() {
       currentUser = null
     },

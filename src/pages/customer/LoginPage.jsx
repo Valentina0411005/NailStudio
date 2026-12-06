@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
+import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
 import { validateLogin } from '../../utils/customerValidation.js'
 
@@ -15,6 +16,7 @@ export function LoginPage() {
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -44,6 +46,19 @@ export function LoginPage() {
     }
     if (authenticated) navigate('/account/profile')
   }
+
+  const handleGoogleCredential = useCallback(async (response) => {
+    setFeedback(null)
+    setIsGoogleSubmitting(true)
+    try {
+      await authRepository.continueWithGoogle(response)
+      navigate('/account/profile')
+    } catch (error) {
+      setFeedback({ variant: 'danger', message: error.message })
+    } finally {
+      setIsGoogleSubmitting(false)
+    }
+  }, [navigate])
 
   return (
     <div className="content-container store-page-content account-page">
@@ -77,10 +92,16 @@ export function LoginPage() {
             value={values.password}
           />
           {feedback && <Alert variant={feedback.variant}>{feedback.message}</Alert>}
-          <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
+          <button className="btn btn-brand studio-button" disabled={isSubmitting || isGoogleSubmitting} type="submit">
             {isSubmitting ? 'Ingresando…' : 'Iniciar sesión'}
           </button>
         </Form>
+        <GoogleAuthButton
+          disabled={isSubmitting || isGoogleSubmitting}
+          isSubmitting={isGoogleSubmitting}
+          label="Ingresar con Google"
+          onCredential={handleGoogleCredential}
+        />
         <nav className="account-form-links" aria-label="Opciones de cuenta">
           <Link to="/account/recovery">¿Olvidaste tu contraseña?</Link>
           <Link to="/account/register">Crea tu cuenta</Link>

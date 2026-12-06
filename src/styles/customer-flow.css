@@ -33,6 +33,44 @@
   font-size: 0.82rem;
 }
 
+.google-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.google-auth-divider::before,
+.google-auth-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+  content: "";
+}
+
+.google-auth-control {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.google-auth-provider-button {
+  width: 100%;
+  min-height: 2.8rem;
+}
+
+.google-auth-provider-button:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.google-auth-button {
+  width: 100%;
+  background: #fff;
+}
+
 .account-form-links a,
 .account-form-footnote a,
 .cart-secondary-link,
@@ -45,6 +83,7 @@
   margin: 0;
   color: var(--color-muted);
   font-size: 0.84rem;
+  text-align: center;
 }
 
 .account-terms-field {

@@ -34,6 +34,14 @@ describe('createInMemoryAuthRepository', () => {
       .toBeRejectedWithError(/Correo o contraseña incorrectos/)
   })
 
+  it('does not create a Google session before backend authentication is configured', async () => {
+    const repository = createInMemoryAuthRepository()
+
+    await expectAsync(repository.continueWithGoogle({ credential: 'google-id-token' }))
+      .toBeRejectedWithError(/requiere el contrato del backend/)
+    expect(await repository.getSession()).toBeNull()
+  })
+
   it('keeps accounts only inside the repository instance', async () => {
     const firstRun = createInMemoryAuthRepository()
     const nextRun = createInMemoryAuthRepository()
