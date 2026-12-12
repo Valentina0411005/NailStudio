@@ -9,9 +9,26 @@ function cloneReservation(reservation) {
 
 export function createInMemoryReservationRepository() {
   const reservations = []
+  const appointmentTimes = ['10:00', '11:30', '13:00', '15:00', '16:30']
 
   return {
+    async getAvailability({ date }) {
+      const today = new Date()
+      const todayValue = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, '0'),
+        String(today.getDate()).padStart(2, '0'),
+      ].join('-')
+      const currentTime = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`
+      return appointmentTimes.map((time) => ({
+        time,
+        available: date > todayValue || (date === todayValue && time > currentTime),
+      }))
+    },
     async createDemo(details) {
+      if (details.paymentMethod === 'flow') {
+        throw new Error('El pago real requiere VITE_DATA_SOURCE=rest y credenciales de Flow configuradas en el backend.')
+      }
       if (!details.items?.length) {
         throw new Error('Agrega al menos un servicio antes de continuar.')
       }

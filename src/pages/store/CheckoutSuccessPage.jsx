@@ -8,14 +8,20 @@ import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
 import { reservationRepository } from '../../services/reservationRepository.js'
+import { useCart } from '../../hooks/useCart.js'
 
 export function CheckoutSuccessPage() {
   const { reservationId } = useParams()
+  const { clearCart } = useCart()
   const [state, setState] = useState({ kind: 'loading', reservation: null, error: null })
 
   useEffect(() => {
     let active = true
-    reservationRepository.getById(reservationId).then((reservation) => {
+    reservationRepository.getById(reservationId).then(async (reservation) => {
+      if (reservation?.paymentStatus === 'Pagado' && reservation.paymentMethod === 'flow') {
+        const cartCleared = await clearCart()
+        if (!cartCleared) throw new Error('El pago fue confirmado, pero no se pudo limpiar el carrito guardado.')
+      }
       if (active) setState({ kind: 'ready', reservation, error: null })
     }).catch((error) => {
       if (active) setState({ kind: 'error', reservation: null, error })
@@ -24,7 +30,7 @@ export function CheckoutSuccessPage() {
     return () => {
       active = false
     }
-  }, [reservationId])
+  }, [clearCart, reservationId])
 
   return (
     <div className="content-container store-page-content">
@@ -61,10 +67,15 @@ export function CheckoutSuccessPage() {
                 <dd>{state.reservation.appointment.date} · {state.reservation.appointment.time}</dd>
               </div>
               <div>
-                <dt>Preferencia de pago</dt>
-                <dd>{state.reservation.paymentMethod === 'presencial' ? 'Pago presencial' : 'Por coordinar'}</dd>
+                <dt>Estado del pago</dt>
+                <dd>{state.reservation.paymentStatus}</dd>
               </div>
             </dl>
+            <p>
+              {state.reservation.paymentMethod === 'demo'
+                ? 'Esta solicitud de demostración no genera un cobro y no confirma una reserva.'
+                : 'La reserva queda pendiente de confirmación del estudio, incluso después de completar el pago.'}
+            </p>
           </Card>
           <OrderSummary
             discount={state.reservation.discount}

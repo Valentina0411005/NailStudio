@@ -13,6 +13,9 @@ export function createRestServiceRepository({
   return operations.reduce((repository, operationName) => {
     repository[operationName] = async (...args) => {
       const contract = contracts[moduleName]?.[operationName]
+      if (typeof contract?.run === 'function') {
+        return contract.run(...args)
+      }
       const buildRequest = typeof contract === 'function' ? contract : contract?.buildRequest
       if (typeof buildRequest !== 'function') {
         throw new Error(

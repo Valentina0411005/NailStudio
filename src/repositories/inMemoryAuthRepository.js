@@ -14,7 +14,7 @@ export function createInMemoryAuthRepository() {
   let nextId = 1
 
   return {
-    async register({ firstName, lastName, email, phone, password }) {
+    async register({ firstName, lastName, email, phone, run, birthDate, address, region, commune, password }) {
       const normalizedEmail = normalizeEmail(email)
       if (accounts.has(normalizedEmail)) {
         throw new Error('Ya existe una cuenta con ese correo.')
@@ -27,6 +27,11 @@ export function createInMemoryAuthRepository() {
         fullName: `${firstName.trim()} ${lastName.trim()}`,
         email: normalizedEmail,
         phone: phone.trim(),
+        run: run?.trim() || '',
+        birthDate: birthDate || '',
+        address: address?.trim() || '',
+        region: region || '',
+        commune: commune || '',
         role: 'customer',
         password,
       }

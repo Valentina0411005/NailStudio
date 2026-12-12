@@ -4,7 +4,7 @@ describe('createInMemoryAuthRepository', () => {
   const registration = {
     firstName: 'Cliente',
     lastName: 'Prueba',
-    email: ' CLIENTE@example.com ',
+    email: ' CLIENTE@gmail.com ',
     phone: '+56 9 1234 5678',
     password: 'demo-password',
   }
@@ -13,11 +13,11 @@ describe('createInMemoryAuthRepository', () => {
     const repository = createInMemoryAuthRepository()
     const account = await repository.register(registration)
 
-    expect(account.email).toBe('cliente@example.com')
+    expect(account.email).toBe('cliente@gmail.com')
     expect(account.password).toBeUndefined()
     expect(await repository.getSession()).toBeNull()
-    expect(await repository.login({ email: 'cliente@example.com', password: 'demo-password' }))
-      .toEqual(jasmine.objectContaining({ email: 'cliente@example.com', role: 'customer' }))
+    expect(await repository.login({ email: 'cliente@gmail.com', password: 'demo-password' }))
+      .toEqual(jasmine.objectContaining({ email: 'cliente@gmail.com', role: 'customer' }))
     expect((await repository.getSession()).password).toBeUndefined()
 
     await repository.logout()

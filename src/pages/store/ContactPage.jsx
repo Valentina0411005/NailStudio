@@ -12,6 +12,7 @@ import { validateContactMessage } from '../../utils/customerValidation.js'
 const initialValues = {
   name: '',
   email: '',
+  phone: '',
   subject: '',
   message: '',
 }
@@ -44,6 +45,7 @@ export function ContactPage() {
       const receipt = await contactRepository.submit({
         name: values.name.trim(),
         email: values.email.trim(),
+        phone: values.phone.trim(),
         subject: values.subject.trim(),
         message: values.message.trim(),
       })
@@ -87,9 +89,21 @@ export function ContactPage() {
               value={values.email}
             />
             <FormField
+              autoComplete="tel"
+              error={errors.phone}
+              id="contact-phone"
+              label="Teléfono"
+              name="phone"
+              onChange={handleChange}
+              required
+              type="tel"
+              value={values.phone}
+            />
+            <FormField
               error={errors.subject}
               id="contact-subject"
               label="Asunto"
+              maxLength={100}
               name="subject"
               onChange={handleChange}
               required
@@ -102,6 +116,7 @@ export function ContactPage() {
                 aria-invalid={Boolean(errors.message)}
                 className={`form-control${errors.message ? ' is-invalid' : ''}`}
                 id="contact-message"
+                maxLength={2000}
                 minLength={10}
                 name="message"
                 onChange={handleChange}

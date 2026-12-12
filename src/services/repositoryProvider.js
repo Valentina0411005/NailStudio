@@ -5,6 +5,7 @@ export function selectRepository({
   moduleName,
   inMemoryRepository,
   dataSource = apiConfig.dataSource,
+  restModules = apiConfig.restModules,
   contracts,
   client,
 }) {
@@ -12,6 +13,7 @@ export function selectRepository({
   if (dataSource !== 'rest') {
     throw new Error(`Fuente de datos no admitida: ${dataSource}.`)
   }
+  if (restModules && !restModules.includes(moduleName)) return inMemoryRepository
 
   return createRestServiceRepository({
     moduleName,

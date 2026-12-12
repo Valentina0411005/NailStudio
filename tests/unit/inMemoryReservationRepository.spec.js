@@ -34,6 +34,14 @@ describe('in-memory reservation repository', () => {
       .toBeRejectedWithError('Agrega al menos un servicio antes de continuar.')
   })
 
+  it('does not simulate Flow payments in memory mode', async () => {
+    const repository = createInMemoryReservationRepository()
+
+    await expectAsync(repository.createDemo({ paymentMethod: 'flow' }))
+      .toBeRejectedWithError(/requiere VITE_DATA_SOURCE=rest/)
+    expect(await repository.getAll()).toEqual([])
+  })
+
   it('returns only reservations matching the profile email, case-insensitively', async () => {
     const repository = createInMemoryReservationRepository()
     const details = {

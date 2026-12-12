@@ -3,7 +3,7 @@ export function createInMemoryContactRepository() {
 
   return {
     async submit(message) {
-      const requiredFields = ['name', 'email', 'subject', 'message']
+      const requiredFields = ['name', 'email', 'phone', 'subject', 'message']
       const missingField = requiredFields.find((field) => !message[field]?.trim())
       if (missingField) {
         throw new Error(`El campo ${missingField} es obligatorio.`)

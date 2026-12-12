@@ -1,5 +1,7 @@
 import { createRestServiceRepository } from '../../src/repositories/restServiceRepository.js'
 import { createApiConfig } from '../../src/services/apiConfig.js'
+import { apiContracts } from '../../src/services/apiContracts.js'
+import { getAuthToken } from '../../src/services/authToken.js'
 import { normalizeHttpError } from '../../src/services/httpClient.js'
 import { selectRepository } from '../../src/services/repositoryProvider.js'
 
@@ -15,7 +17,6 @@ describe('REST integration preparation', () => {
     expect(createApiConfig({
       VITE_DATA_SOURCE: 'rest',
       VITE_API_BASE_URL: 'https://api.example.test',
-      VITE_API_WITH_CREDENTIALS: 'true',
       VITE_GOOGLE_CLIENT_ID: 'web-client-id.apps.googleusercontent.com',
     })).toEqual(jasmine.objectContaining({
       dataSource: 'rest',
@@ -36,6 +37,115 @@ describe('REST integration preparation', () => {
     })
 
     expect(await restRepository.getAll()).toEqual(['rest'])
+  })
+
+  it('uses memory for REST modules not explicitly selected', () => {
+    const memoryRepository = { getAll: async () => ['memory'] }
+    expect(selectRepository({
+      moduleName: 'authentication',
+      inMemoryRepository: memoryRepository,
+      dataSource: 'rest',
+      restModules: ['services', 'reservations'],
+    })).toBe(memoryRepository)
+  })
+
+  it('maps login credentials and stores the backend-issued role and JWT in memory', async () => {
+    const contract = apiContracts.authentication.login
+    expect(contract.buildRequest({ email: 'admin@example.com', password: 'secret' })).toEqual({
+      method: 'post',
+      url: '/api/v1/clientes/login',
+      data: { email: 'admin@example.com', contrasena: 'secret' },
+    })
+    const user = contract.mapResponse({
+      id: 12,
+      nombreCompleto: 'Admin NailStudio',
+      email: 'admin@example.com',
+      numero: '123456789',
+    }, { headers: { authorization: 'Bearer backend-token', 'x-auth-role': 'ADMIN' } })
+
+    expect(user).toEqual(jasmine.objectContaining({
+      id: '12',
+      fullName: 'Admin NailStudio',
+      role: 'administrator',
+    }))
+    expect(getAuthToken()).toBe('backend-token')
+    await apiContracts.authentication.logout.mapResponse()
+    expect(getAuthToken()).toBeNull()
+  })
+
+  it('maps registration and contact data to the validated backend contracts', () => {
+    expect(apiContracts.authentication.register.buildRequest({
+      firstName: 'Ana',
+      lastName: 'Pérez',
+      email: 'ana@gmail.com',
+      phone: '+56 9 1234 5678',
+      run: '12345678-5',
+      birthDate: '2000-01-01',
+      address: 'Av. Vicuña 123',
+      region: 'Región Metropolitana de Santiago',
+      commune: 'La Florida',
+      password: 'pass1234',
+    })).toEqual({
+      method: 'post',
+      url: '/api/v1/clientes',
+      data: {
+        nombreCompleto: 'Ana Pérez',
+        email: 'ana@gmail.com',
+        numero: '+56 9 1234 5678',
+        run: '12345678-5',
+        fechaNacimiento: '2000-01-01',
+        direccion: 'Av. Vicuña 123',
+        region: 'Región Metropolitana de Santiago',
+        comuna: 'La Florida',
+        contrasena: 'pass1234',
+      },
+    })
+    expect(apiContracts.contact.submit.buildRequest({
+      name: 'Ana',
+      email: 'ana@example.com',
+      phone: '+56 9 1234 5678',
+      subject: 'Consulta',
+      message: 'Mensaje de contacto',
+    })).toEqual({
+      method: 'post',
+      url: '/api/contacto',
+      data: {
+        name: 'Ana',
+        email: 'ana@example.com',
+        phone: '+56 9 1234 5678',
+        subject: 'Consulta',
+        message: 'Mensaje de contacto',
+      },
+    })
+  })
+
+  it('maps account-cart operations to the authenticated REST API', async () => {
+    expect(apiContracts.cart.get.buildRequest()).toEqual({
+      method: 'get',
+      url: '/api/v1/cart',
+    })
+    expect(apiContracts.cart.replace.buildRequest(['manicure', 12])).toEqual({
+      method: 'put',
+      url: '/api/v1/cart',
+      data: { items: [{ id: 'manicure' }, { id: '12' }] },
+    })
+    expect(apiContracts.cart.clear.buildRequest()).toEqual({
+      method: 'delete',
+      url: '/api/v1/cart',
+    })
+    expect(createApiConfig({ VITE_DATA_SOURCE: 'rest', VITE_API_BASE_URL: 'https://api.example.test' })
+      .withCredentials).toBeTrue()
+  })
+
+  it('queries appointment availability for the selected date and services', () => {
+    expect(apiContracts.reservations.getAvailability.buildRequest({
+      date: '2026-12-20',
+      serviceIds: ['manicure-tradicional', 'pedicure-spa'],
+    })).toEqual({
+      method: 'get',
+      url: '/api/v1/reservations/availability',
+      params: { date: '2026-12-20', serviceIds: 'manicure-tradicional,pedicure-spa' },
+    })
   })
 
   it('delegates HTTP method, request mapping, and JSON response to the agreed contract', async () => {

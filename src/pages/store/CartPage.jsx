@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../../components/EmptyState.jsx'
+import { LoadingState } from '../../components/LoadingState.jsx'
 import { OrderSummary } from '../../components/OrderSummary.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
+import { Alert } from '../../components/ui/Alert.jsx'
 import { useCart } from '../../hooks/useCart.js'
 
 export function CartPage() {
@@ -11,6 +13,8 @@ export function CartPage() {
     discount,
     total,
     demoDiscountApplied,
+    isCartReady,
+    persistenceError,
     setDemoDiscount,
     removeItem,
     clearCart,
@@ -23,14 +27,20 @@ export function CartPage() {
         title="Mis reservas"
         description="Revisa los servicios que quieres incluir en una solicitud de reserva."
       />
-      {items.length === 0 ? (
+      {!isCartReady && <LoadingState label="Cargando el carrito de tu cuenta..." />}
+      {persistenceError && (
+        <Alert variant="danger">
+          No se pudo sincronizar el carrito con el servidor: {persistenceError.message}
+        </Alert>
+      )}
+      {isCartReady && items.length === 0 ? (
         <EmptyState
           title="Aún no tienes reservas"
           message="Explora el catálogo y elige los servicios que quieres reservar."
           linkTo="/services"
           linkLabel="Explorar servicios"
         />
-      ) : (
+      ) : isCartReady && (
         <div className="row g-4 cart-page-layout">
           <div className="col-lg-7">
             <OrderSummary

@@ -312,6 +312,11 @@
   font-size: 1.35rem;
 }
 
+.checkout-time-select option:disabled {
+  color: #777;
+  background-color: #e9ecef;
+}
+
 .checkout-payment-options {
   display: grid;
   gap: 0.65rem;

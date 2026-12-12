@@ -7,12 +7,18 @@ import { FormField } from '../../components/ui/FormField.jsx'
 import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
 import { validateRegistration } from '../../utils/customerValidation.js'
+import { localCommunes, localRegion } from '../../data/localCoverage.js'
 
 const initialValues = {
   firstName: '',
   lastName: '',
   email: '',
   phone: '',
+  run: '',
+  birthDate: '',
+  address: '',
+  region: '',
+  commune: '',
   password: '',
   confirmPassword: '',
   acceptedTerms: false,
@@ -48,6 +54,11 @@ export function RegisterPage() {
         lastName: values.lastName,
         email: values.email,
         phone: values.phone,
+        run: values.run,
+        birthDate: values.birthDate,
+        address: values.address,
+        region: values.region,
+        commune: values.commune,
         password: values.password,
       })
       setFeedback({
@@ -134,6 +145,82 @@ export function RegisterPage() {
                 type="tel"
                 value={values.phone}
               />
+            </div>
+            <div className="col-md-6">
+              <FormField
+                autoComplete="off"
+                error={errors.run}
+                helpText="Opcional. Formato 12345678-5."
+                id="register-run"
+                label="RUN"
+                name="run"
+                onChange={handleChange}
+                value={values.run}
+              />
+            </div>
+            <div className="col-md-6">
+              <FormField
+                autoComplete="bday"
+                error={errors.birthDate}
+                id="register-birth-date"
+                label="Fecha de nacimiento (opcional)"
+                name="birthDate"
+                onChange={handleChange}
+                type="date"
+                value={values.birthDate}
+              />
+            </div>
+            <div className="col-12">
+              <FormField
+                autoComplete="street-address"
+                error={errors.address}
+                id="register-address"
+                label="Dirección"
+                maxLength={255}
+                name="address"
+                onChange={handleChange}
+                required
+                value={values.address}
+              />
+            </div>
+            <div className="col-md-6">
+              <div className="studio-form-field">
+                <label className="form-label" htmlFor="register-region">Región</label>
+                <select
+                  aria-describedby={errors.region ? 'register-region-error' : undefined}
+                  aria-invalid={Boolean(errors.region)}
+                  className={`form-select${errors.region ? ' is-invalid' : ''}`}
+                  id="register-region"
+                  name="region"
+                  onChange={handleChange}
+                  required
+                  value={values.region}
+                >
+                  <option value="">Selecciona una región</option>
+                  <option value={localRegion}>{localRegion}</option>
+                </select>
+                {errors.region && <div className="invalid-feedback d-block" id="register-region-error">{errors.region}</div>}
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="studio-form-field">
+                <label className="form-label" htmlFor="register-commune">Comuna</label>
+                <select
+                  aria-describedby={errors.commune ? 'register-commune-error' : undefined}
+                  aria-invalid={Boolean(errors.commune)}
+                  className={`form-select${errors.commune ? ' is-invalid' : ''}`}
+                  disabled={!values.region}
+                  id="register-commune"
+                  name="commune"
+                  onChange={handleChange}
+                  required
+                  value={values.commune}
+                >
+                  <option value="">Selecciona una comuna</option>
+                  {localCommunes.map((commune) => <option key={commune} value={commune}>{commune}</option>)}
+                </select>
+                {errors.commune && <div className="invalid-feedback d-block" id="register-commune-error">{errors.commune}</div>}
+              </div>
             </div>
             <div className="col-md-6">
               <FormField

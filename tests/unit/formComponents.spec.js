@@ -1,7 +1,7 @@
 import { createElement, Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { Modal } from '../../src/components/ui/Modal.jsx'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePage.jsx'
@@ -18,6 +18,7 @@ import { useCart } from '../../src/hooks/useCart.js'
 
 function CheckoutHarness() {
   const { items, addItem } = useCart()
+  const location = useLocation()
   return createElement(
     Fragment,
     null,
@@ -31,6 +32,7 @@ function CheckoutHarness() {
       }),
     }, 'Agregar servicio'),
     createElement('output', { id: 'checkout-cart-count' }, String(items.length)),
+    createElement('output', { id: 'checkout-path' }, location.pathname),
     createElement(AppRoutes),
   )
 }
@@ -172,10 +174,13 @@ describe('form and modal components', () => {
     })
     setFieldValue('#register-first-name', 'Cliente')
     setFieldValue('#register-last-name', 'Ejemplo')
-    setFieldValue('#register-email', 'cliente-registro@example.com')
+    setFieldValue('#register-email', 'cliente-registro@gmail.com')
     setFieldValue('#register-phone', '+56 9 1234 5678')
-    setFieldValue('#register-password', 'password-demo')
-    setFieldValue('#register-confirm-password', 'password-demo')
+    setFieldValue('#register-address', 'Av. Vicuña 123')
+    setFieldValue('#register-region', 'Región Metropolitana de Santiago')
+    setFieldValue('#register-commune', 'La Florida')
+    setFieldValue('#register-password', 'demo123')
+    setFieldValue('#register-confirm-password', 'demo123')
     const terms = container.querySelector('#register-terms')
     flushSync(() => terms.click())
 
@@ -193,19 +198,19 @@ describe('form and modal components', () => {
       createElement(LoginPage),
     )))
     setFieldValue('#login-email', 'nobody@example.com')
-    setFieldValue('#login-password', 'password-demo')
+    setFieldValue('#login-password', 'demo123')
     submitForm()
     await flushAsyncUpdates()
     expect(container.textContent).toContain('Correo o contraseña incorrectos.')
     expect(container.querySelector('#login-password').value).toBe('')
 
-    setFieldValue('#login-email', 'cliente-registro@example.com')
-    setFieldValue('#login-password', 'password-demo')
+    setFieldValue('#login-email', 'cliente-registro@gmail.com')
+    setFieldValue('#login-password', 'demo123')
     submitForm()
     await flushAsyncUpdates()
 
     expect(await authRepository.getSession()).toEqual(jasmine.objectContaining({
-      email: 'cliente-registro@example.com',
+      email: 'cliente-registro@gmail.com',
       role: 'customer',
     }))
     await authRepository.logout()
@@ -216,11 +221,11 @@ describe('form and modal components', () => {
     await authRepository.register({
       firstName: 'Cliente',
       lastName: 'Perfil',
-      email: 'cliente-perfil@example.com',
+      email: 'cliente-perfil@gmail.com',
       phone: '+56 9 1234 5678',
-      password: 'password-demo',
+      password: 'demo123',
     })
-    await authRepository.login({ email: 'cliente-perfil@example.com', password: 'password-demo' })
+    await authRepository.login({ email: 'cliente-perfil@gmail.com', password: 'demo123' })
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(CustomerProfilePage)))
     })
@@ -248,6 +253,7 @@ describe('form and modal components', () => {
 
     setFieldValue('#contact-name', ' Cliente ')
     setFieldValue('#contact-email', ' cliente@example.com ')
+    setFieldValue('#contact-phone', ' +56 9 1234 5678 ')
     setFieldValue('#contact-subject', ' Consulta ')
     setFieldValue('#contact-message', ' Quiero conocer más detalles. ')
     submitForm()
@@ -256,6 +262,7 @@ describe('form and modal components', () => {
     expect(contactRepository.submit).toHaveBeenCalledWith({
       name: 'Cliente',
       email: 'cliente@example.com',
+      phone: '+56 9 1234 5678',
       subject: 'Consulta',
       message: 'Quiero conocer más detalles.',
     })
@@ -263,7 +270,7 @@ describe('form and modal components', () => {
     expect(container.querySelector('#contact-name').value).toBe('')
   })
 
-  it('validates checkout and creates only an in-memory request for valid input', async () => {
+  it('validates checkout and creates an unpaid demonstration request in memory mode', async () => {
     const createReservation = spyOn(reservationRepository, 'createDemo').and.callThrough()
     flushSync(() => {
       root.render(
@@ -292,20 +299,84 @@ describe('form and modal components', () => {
     setFieldValue('#checkout-email', ' cliente@example.com ')
     setFieldValue('#checkout-phone', ' +56 9 1234 5678 ')
     setFieldValue('#checkout-date', appointmentDate)
+    await flushAsyncUpdates()
     setFieldValue('#checkout-time', '11:30')
-    flushSync(() => container.querySelector('#payment-in-studio').click())
     submitForm()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await flushAsyncUpdates()
+    await flushAsyncUpdates()
+    for (let attempt = 0; attempt < 10
+      && !container.textContent.includes('no genera un cobro'); attempt += 1) {
+      await flushAsyncUpdates()
+    }
 
-    expect(createReservation).toHaveBeenCalled()
+    expect(createReservation).toHaveBeenCalledWith(jasmine.objectContaining({ paymentMethod: 'demo' }))
+    expect(container.querySelector('#checkout-path').textContent).toMatch(/^\/checkout\/success\//)
     expect(container.querySelector('#checkout-cart-count').textContent).toBe('0')
     const reservations = await reservationRepository.getAll()
-    expect(reservations[reservations.length - 1].customer).toEqual(jasmine.objectContaining({
-      firstName: 'Cliente',
-      email: 'cliente@example.com',
+    expect(reservations).toHaveSize(1)
+    expect(reservations[0].paymentStatus).toBe('Pendiente')
+    expect(container.textContent).toContain('no genera un cobro')
+  })
+
+  it('prefills checkout contact details from the signed-in customer and asks for an appointment slot', async () => {
+    await authRepository.register({
+      firstName: 'Ana',
+      lastName: 'Cliente',
+      email: 'ana.cliente@gmail.com',
       phone: '+56 9 1234 5678',
-    }))
+      password: 'pass1234',
+    })
+    await authRepository.login({ email: 'ana.cliente@gmail.com', password: 'pass1234' })
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/checkout'] },
+        createElement(CartProvider, null, createElement(CheckoutHarness)),
+      ))
+    })
+    flushSync(() => container.querySelector('#seed-checkout-cart').click())
+    await flushAsyncUpdates()
+
+    expect(container.querySelector('#checkout-first-name').value).toBe('Ana')
+    expect(container.querySelector('#checkout-last-name').value).toBe('Cliente')
+    expect(container.querySelector('#checkout-email').value).toBe('ana.cliente@gmail.com')
+    expect(container.querySelector('#checkout-phone').value).toBe('+56 9 1234 5678')
+    expect(container.textContent).toContain('Agenda tu servicio')
+    expect(container.textContent).toContain('Fecha del servicio')
+    expect(container.textContent).toContain('Hora del servicio')
+    expect(container.textContent).not.toContain('despacho')
+    expect(container.textContent).not.toContain('entrega')
+  })
+
+  it('renders occupied appointment times disabled in the checkout selector', async () => {
+    spyOn(reservationRepository, 'getAvailability').and.resolveTo([
+      { time: '10:00', available: false },
+      { time: '11:30', available: true },
+      { time: '13:00', available: true },
+      { time: '15:00', available: true },
+      { time: '16:30', available: true },
+    ])
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/checkout'] },
+        createElement(CartProvider, null, createElement(CheckoutHarness)),
+      ))
+    })
+    flushSync(() => container.querySelector('#seed-checkout-cart').click())
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    setFieldValue('#checkout-date', [
+      tomorrow.getFullYear(),
+      String(tomorrow.getMonth() + 1).padStart(2, '0'),
+      String(tomorrow.getDate()).padStart(2, '0'),
+    ].join('-'))
+    await flushAsyncUpdates()
+
+    const occupied = container.querySelector('#checkout-time option[value="10:00"]')
+    expect(occupied.disabled).toBeTrue()
+    expect(occupied.textContent).toContain('Ocupada')
+    expect(container.querySelector('#checkout-time option[value="11:30"]').disabled).toBeFalse()
   })
 
   it('renders an accessible modal and closes it with Escape', () => {

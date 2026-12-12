@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { apiConfig } from './apiConfig.js'
+import { getAuthToken } from './authToken.js'
 
 export const httpClient = axios.create({
   baseURL: apiConfig.baseUrl,
@@ -9,6 +10,12 @@ export const httpClient = axios.create({
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
+})
+
+httpClient.interceptors.request.use((config) => {
+  const authToken = getAuthToken()
+  if (authToken) config.headers.Authorization = `Bearer ${authToken}`
+  return config
 })
 
 export function normalizeHttpError(error) {
