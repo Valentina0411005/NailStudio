@@ -23,6 +23,7 @@ function fromCustomerReservation(reservation) {
     paymentStatus: reservation.paymentStatus,
     total: reservation.total,
     createdAt: reservation.createdAt,
+    isCustomerReservation: true,
   }
 }
 
@@ -41,6 +42,14 @@ export function createInMemoryAdminOperationRepository(initialOperations = []) {
     async getById(id) {
       const operation = (await getAll()).find((item) => item.id === id)
       return operation || null
+    },
+    async updateStatus(id, status) {
+      const operation = (await getAll()).find(
+        (item) => item.id === id && item.isCustomerReservation,
+      )
+      if (!operation) return null
+      const reservation = await reservationRepository.updateStatus(id, status)
+      return reservation ? fromCustomerReservation(reservation) : null
     },
   }
 }

@@ -7,7 +7,7 @@ function cloneReservation(reservation) {
   }
 }
 
-export function createInMemoryReservationRepository() {
+export function createInMemoryReservationRepository({ serviceRepository } = {}) {
   const reservations = []
 
   return {
@@ -44,6 +44,13 @@ export function createInMemoryReservationRepository() {
         paymentMethod,
       }
 
+      if (serviceRepository) {
+        if (typeof serviceRepository.reserveStock !== 'function') {
+          throw new Error('El control de cupos no está configurado para las reservas.')
+        }
+        await serviceRepository.reserveStock(items.map((item) => item.id))
+      }
+
       reservations.push(reservation)
       return cloneReservation(reservation)
     },
@@ -63,6 +70,9 @@ export function createInMemoryReservationRepository() {
     async updateStatus(id, status) {
       const reservation = reservations.find((item) => item.id === id)
       if (!reservation) return null
+      if (!['Pendiente de confirmación', 'Confirmada', 'Finalizada', 'Cancelada'].includes(status)) {
+        throw new Error('El estado de la reserva no es válido.')
+      }
       reservation.status = status
       return cloneReservation(reservation)
     },

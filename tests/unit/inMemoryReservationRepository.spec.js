@@ -2,7 +2,8 @@ import { createInMemoryReservationRepository } from '../../src/repositories/inMe
 
 describe('in-memory reservation repository', () => {
   it('records a demonstration request without retaining credential fields', async () => {
-    const repository = createInMemoryReservationRepository()
+    const serviceRepository = { reserveStock: jasmine.createSpy('reserveStock').and.resolveTo([]) }
+    const repository = createInMemoryReservationRepository({ serviceRepository })
     const reservation = await repository.createDemo({
       customer: {
         firstName: 'Cliente',
@@ -25,6 +26,26 @@ describe('in-memory reservation repository', () => {
     expect(reservation.customer.password).toBeUndefined()
     expect(retrieved.items[0].name).toBe('Manicure')
     expect(await repository.getAll()).toHaveSize(1)
+    expect(serviceRepository.reserveStock).toHaveBeenCalledWith(['manicure'])
+  })
+
+  it('does not save a reservation if its cupos cannot be reserved', async () => {
+    const repository = createInMemoryReservationRepository({
+      serviceRepository: {
+        reserveStock: () => Promise.reject(new Error('No quedan cupos disponibles.')),
+      },
+    })
+
+    await expectAsync(repository.createDemo({
+      customer: { firstName: 'Cliente', lastName: 'Demo', email: 'cliente@example.com' },
+      appointment: { date: '2026-12-10', time: '10:00' },
+      items: [{ id: 'manicure', name: 'Manicure', price: 18000, durationMinutes: 45 }],
+      subtotal: 18000,
+      discount: 0,
+      total: 18000,
+      paymentMethod: 'presencial',
+    })).toBeRejectedWithError('No quedan cupos disponibles.')
+    expect(await repository.getAll()).toHaveSize(0)
   })
 
   it('rejects an empty service selection', async () => {

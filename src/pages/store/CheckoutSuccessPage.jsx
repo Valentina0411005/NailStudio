@@ -62,7 +62,13 @@ export function CheckoutSuccessPage() {
               </div>
               <div>
                 <dt>Preferencia de pago</dt>
-                <dd>{state.reservation.paymentMethod === 'presencial' ? 'Pago presencial' : 'Por coordinar'}</dd>
+                <dd>
+                  {state.reservation.paymentMethod === 'presencial'
+                    ? 'Pago presencial'
+                    : state.reservation.paymentMethod === 'mercadopago'
+                      ? 'Mercado Pago'
+                      : 'Por coordinar'}
+                </dd>
               </div>
             </dl>
           </Card>

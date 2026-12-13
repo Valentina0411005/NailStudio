@@ -1,6 +1,8 @@
 import { createRestServiceRepository } from '../../src/repositories/restServiceRepository.js'
 import { createApiConfig } from '../../src/services/apiConfig.js'
+import { apiContracts } from '../../src/services/apiContracts.js'
 import { normalizeHttpError } from '../../src/services/httpClient.js'
+import { createInMemoryPaymentRepository } from '../../src/repositories/inMemoryPaymentRepository.js'
 import { selectRepository } from '../../src/services/repositoryProvider.js'
 
 describe('REST integration preparation', () => {
@@ -110,6 +112,48 @@ describe('REST integration preparation', () => {
     })
 
     expect(await repository.getAll()).toEqual(['service'])
+  })
+
+  it('creates a Mercado Pago checkout contract with the discounted amount and validates its redirect URL', () => {
+    const checkoutRequest = apiContracts.payments.createCheckout.buildRequest({
+      customer: { email: 'cliente@example.com' },
+      appointment: { date: '2026-12-20', time: '10:00' },
+      items: [{ id: 'manicure', name: 'Manicure', price: 18000 }],
+      subtotal: 18000,
+      discount: 1800,
+      total: 16200,
+      returnUrls: { success: 'https://studio.example/checkout/success/{reservationId}' },
+    })
+
+    expect(checkoutRequest).toEqual(jasmine.objectContaining({
+      method: 'POST',
+      url: '/payments/mercadopago/checkout',
+      data: jasmine.objectContaining({
+        items: [{ id: 'manicure' }],
+        subtotal: 18000,
+        discount: 1800,
+        total: 16200,
+        currency: 'CLP',
+      }),
+    }))
+    expect(apiContracts.payments.createCheckout.mapResponse({
+      checkoutUrl: 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=demo',
+      reservationId: 'NS-DEMO-0001',
+    })).toEqual({
+      checkoutUrl: 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=demo',
+      reservationId: 'NS-DEMO-0001',
+    })
+    expect(() => apiContracts.payments.createCheckout.mapResponse({
+      checkoutUrl: 'https://example.com/fake-payment',
+      reservationId: 'NS-DEMO-0001',
+    })).toThrowError(/URL de pago/)
+  })
+
+  it('does not simulate a real payment when the backend is not configured', async () => {
+    const repository = createInMemoryPaymentRepository()
+
+    await expectAsync(repository.createCheckout({ total: 16200 }))
+      .toBeRejectedWithError('El pago online requiere conectar y configurar el backend.')
   })
 
   it('normalizes HTTP, timeout, and connection failures into user-facing errors', () => {

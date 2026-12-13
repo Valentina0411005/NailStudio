@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ErrorState } from '../../components/ErrorState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { ServiceCard } from '../../components/ServiceCard.jsx'
+import { ServiceReviews } from '../../components/ServiceReviews.jsx'
 import { ServiceSelectionButton } from '../../components/ServiceSelectionButton.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
@@ -69,6 +70,7 @@ export function ServiceDetailPage() {
           <div className="service-detail-stats">
             <div><span>Precio</span><strong>{formatCurrency(service.price)}</strong></div>
             <div><span>Duración estimada</span><strong>{service.durationMinutes} minutos</strong></div>
+            <div><span>Cupos disponibles</span><strong>{service.stock}</strong></div>
           </div>
           <h2>¿Qué incluye?</h2>
           <ul className="service-feature-list">
@@ -80,6 +82,7 @@ export function ServiceDetailPage() {
           </div>
         </div>
       </div>
+      <ServiceReviews serviceId={service.id} />
       {relatedServices.length > 0 && (
         <section className="related-services-section">
           <SectionTitle title="También te puede interesar" />

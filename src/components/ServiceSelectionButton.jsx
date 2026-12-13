@@ -12,12 +12,14 @@ export function ServiceSelectionButton({ service }) {
   const [isCheckingSession, setIsCheckingSession] = useState(false)
   const [error, setError] = useState(null)
   const isSelected = items.some((item) => item.id === service.id)
+  const isOutOfStock = service.stock === 0
 
   async function handleClick() {
     if (isSelected) {
       removeItem(service.id)
       return
     }
+    if (isOutOfStock) return
 
     setError(null)
     setIsCheckingSession(true)
@@ -41,10 +43,16 @@ export function ServiceSelectionButton({ service }) {
       <Button
         variant={isSelected ? 'soft-brand' : 'brand'}
         aria-pressed={isSelected}
-        disabled={isCheckingSession}
+        disabled={isCheckingSession || (isOutOfStock && !isSelected)}
         onClick={handleClick}
       >
-        {isCheckingSession ? 'Verificando sesión…' : isSelected ? 'Quitar de la reserva' : 'Reservar'}
+        {isCheckingSession
+          ? 'Verificando sesión…'
+          : isSelected
+            ? 'Quitar de la reserva'
+            : isOutOfStock
+              ? 'Sin cupos'
+              : 'Reservar'}
       </Button>
       {error && <Alert variant="danger">{error.message}</Alert>}
     </>

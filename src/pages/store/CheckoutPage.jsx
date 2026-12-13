@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ErrorState } from '../../components/ErrorState.jsx'
+import { LoadingState } from '../../components/LoadingState.jsx'
 import { OrderSummary } from '../../components/OrderSummary.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
 import { useCart } from '../../hooks/useCart.js'
+import { authRepository } from '../../services/authRepository.js'
+import { paymentRepository } from '../../services/paymentRepository.js'
 import { reservationRepository } from '../../services/reservationRepository.js'
 import { validateCheckout } from '../../utils/customerValidation.js'
 import { EmptyState } from '../../components/EmptyState.jsx'
@@ -36,6 +40,32 @@ export function CheckoutPage() {
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [profileState, setProfileState] = useState({ isLoading: true, error: null })
+
+  useEffect(() => {
+    let active = true
+    authRepository.getSession()
+      .then((user) => {
+        if (!active) return
+        if (user) {
+          setValues((current) => ({
+            ...current,
+            firstName: user.firstName || '',
+            lastName: user.lastName || '',
+            email: user.email || '',
+            phone: user.phone || '',
+          }))
+        }
+        setProfileState({ isLoading: false, error: null })
+      })
+      .catch((error) => {
+        if (active) setProfileState({ isLoading: false, error })
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -51,6 +81,33 @@ export function CheckoutPage() {
 
     setIsSubmitting(true)
     try {
+      if (values.paymentMethod === 'mercadopago') {
+        const origin = window.location.origin
+        const payment = await paymentRepository.createCheckout({
+          customer: {
+            firstName: values.firstName.trim(),
+            lastName: values.lastName.trim(),
+            email: values.email.trim(),
+            phone: values.phone.trim(),
+          },
+          appointment: {
+            date: values.date,
+            time: values.time,
+          },
+          items,
+          subtotal,
+          discount,
+          total,
+          returnUrls: {
+            success: `${origin}/checkout/success/{reservationId}`,
+            failure: `${origin}/checkout/failure`,
+            pending: `${origin}/checkout/failure`,
+          },
+        })
+        window.location.assign(payment.checkoutUrl)
+        return
+      }
+
       const reservation = await reservationRepository.createDemo({
         customer: {
           firstName: values.firstName.trim(),
@@ -86,7 +143,11 @@ export function CheckoutPage() {
         description="Indica tus datos y una preferencia de fecha y hora."
         parentItems={[{ label: 'Reservas', to: '/cart' }]}
       />
-      {items.length === 0 ? (
+      {profileState.isLoading ? (
+        <LoadingState label="Cargando los datos de tu cuenta..." />
+      ) : profileState.error ? (
+        <ErrorState error={profileState.error} />
+      ) : items.length === 0 ? (
         <EmptyState
           title="No hay servicios para reservar"
           message="Agrega al menos un servicio antes de continuar."
@@ -219,12 +280,25 @@ export function CheckoutPage() {
                       />
                       <span>Definir método con el estudio</span>
                     </label>
+                    <label htmlFor="payment-mercadopago">
+                      <input
+                        checked={values.paymentMethod === 'mercadopago'}
+                        id="payment-mercadopago"
+                        name="paymentMethod"
+                        onChange={handleChange}
+                        type="radio"
+                        value="mercadopago"
+                      />
+                      <span>Pago online con Mercado Pago (requiere backend configurado)</span>
+                    </label>
                   </div>
                   {errors.paymentMethod && <p className="field-error">{errors.paymentMethod}</p>}
                 </fieldset>
 
                 <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
-                  {isSubmitting ? 'Preparando solicitud...' : 'Crear solicitud'}
+                  {isSubmitting
+                    ? values.paymentMethod === 'mercadopago' ? 'Conectando con Mercado Pago...' : 'Preparando solicitud...'
+                    : values.paymentMethod === 'mercadopago' ? 'Continuar a Mercado Pago' : 'Crear solicitud'}
                 </button>
               </Form>
             </section>

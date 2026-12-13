@@ -22,4 +22,20 @@ describe('createInMemoryServiceRepository', () => {
 
     expect(await repository.getById('missing')).toBeNull()
   })
+
+  it('decrements cupos and prevents overselling atomically', async () => {
+    const repository = createInMemoryServiceRepository([
+      { ...service, stock: 1, status: 'Disponible' },
+      { ...service, id: 'service-2', name: 'Pedicure', stock: 0, status: 'Disponible' },
+    ])
+
+    await expectAsync(repository.reserveStock(['service-1', 'service-2']))
+      .toBeRejectedWithError('No quedan cupos disponibles para Pedicure.')
+    expect((await repository.getById('service-1')).stock).toBe(1)
+
+    await repository.reserveStock(['service-1'])
+    expect((await repository.getById('service-1')).stock).toBe(0)
+    await expectAsync(repository.reserveStock(['service-1']))
+      .toBeRejectedWithError('No quedan cupos disponibles para Manicure.')
+  })
 })

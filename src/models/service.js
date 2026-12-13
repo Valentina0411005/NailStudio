@@ -5,6 +5,7 @@ export function createService({
   fullDescription,
   durationMinutes,
   price,
+  stock = 0,
   image,
   categoryId,
   categoryName,
@@ -20,6 +21,9 @@ export function createService({
   if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
     throw new Error('El precio debe ser un número positivo.')
   }
+  if (!Number.isInteger(stock) || stock < 0) {
+    throw new Error('Los cupos disponibles deben ser un entero no negativo.')
+  }
   if (!Array.isArray(features)) {
     throw new Error('Las características del servicio deben ser una lista.')
   }
@@ -31,6 +35,7 @@ export function createService({
     fullDescription,
     durationMinutes,
     price,
+    stock,
     image,
     categoryId,
     categoryName,

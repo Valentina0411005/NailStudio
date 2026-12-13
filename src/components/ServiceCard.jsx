@@ -28,6 +28,7 @@ export function ServiceCard({ service }) {
         <p>{service.description}</p>
         <div className="service-product-facts">
           <span>{service.durationMinutes} min</span>
+          <span>{service.stock === 0 ? 'Sin cupos' : `${service.stock} cupos disponibles`}</span>
           <strong>{formatCurrency(service.price)}</strong>
         </div>
         <div className="service-product-actions">

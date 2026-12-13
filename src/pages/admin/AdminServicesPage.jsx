@@ -102,6 +102,7 @@ export function AdminServicesPage() {
                   <th scope="col">Categoría</th>
                   <th scope="col">Precio</th>
                   <th scope="col">Duración</th>
+                  <th scope="col">Cupos</th>
                   <th scope="col">Estado</th>
                   <th scope="col"><span className="visually-hidden">Acciones</span></th>
                 </tr>
@@ -116,6 +117,7 @@ export function AdminServicesPage() {
                     <td>{service.categoryName}</td>
                     <td>{formatAdminCurrency(service.price)}</td>
                     <td>{service.durationMinutes} min</td>
+                    <td>{service.stock}</td>
                     <td><StatusBadge variant={getAdminStatusVariant(service.status)}>{service.status}</StatusBadge></td>
                     <td>
                       <div className="admin-table-actions">

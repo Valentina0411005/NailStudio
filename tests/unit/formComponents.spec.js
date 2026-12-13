@@ -12,9 +12,12 @@ import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
 import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
 import { GoogleAuthButton } from '../../src/components/GoogleAuthButton.jsx'
 import { ContactPage } from '../../src/pages/store/ContactPage.jsx'
+import { ServiceReviews } from '../../src/components/ServiceReviews.jsx'
+import { adminOperationRepository } from '../../src/services/adminOperationRepository.js'
 import { authRepository } from '../../src/services/authRepository.js'
 import { contactRepository } from '../../src/services/contactRepository.js'
 import { reservationRepository } from '../../src/services/reservationRepository.js'
+import { serviceRepository } from '../../src/services/serviceRepository.js'
 import { useCart } from '../../src/hooks/useCart.js'
 
 function CheckoutHarness() {
@@ -25,8 +28,8 @@ function CheckoutHarness() {
     createElement('button', {
       id: 'seed-checkout-cart',
       onClick: () => addItem({
-        id: 'demo-service',
-        name: 'Manicure',
+        id: 'manicure-tradicional',
+        name: 'Manicure tradicional',
         price: 18000,
         durationMinutes: 45,
       }),
@@ -314,6 +317,49 @@ describe('form and modal components', () => {
     expect(await authRepository.getSession()).toBeNull()
   })
 
+  it('lets a customer review a service after an administrator finalizes its reservation', async () => {
+    await authRepository.register({
+      firstName: 'Cliente',
+      lastName: 'Reseña',
+      email: 'cliente-resena-ui@example.com',
+      phone: '+56 9 1234 5678',
+      password: 'password-demo',
+    })
+    await authRepository.login({ email: 'cliente-resena-ui@example.com', password: 'password-demo' })
+    const service = await serviceRepository.getById('kapping-gel')
+    const reservation = await reservationRepository.createDemo({
+      customer: {
+        firstName: 'Cliente',
+        lastName: 'Reseña',
+        email: 'cliente-resena-ui@example.com',
+        phone: '+56 9 1234 5678',
+      },
+      appointment: { date: '2026-12-20', time: '10:00' },
+      items: [service],
+      subtotal: service.price,
+      discount: 0,
+      total: service.price,
+      paymentMethod: 'presencial',
+    })
+    await adminOperationRepository.updateStatus(reservation.id, 'Finalizada')
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(ServiceReviews, { serviceId: service.id }),
+      ))
+    })
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Deja tu reseña')
+    setFieldValue('#review-comment-kapping-gel', 'Me encantó el resultado.')
+    submitForm()
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Me encantó el resultado.')
+    expect(container.textContent).toContain('Ya dejaste una reseña para este servicio.')
+  })
+
   it('validates contact fields and shows a success receipt without external submission', async () => {
     spyOn(contactRepository, 'submit').and.returnValue(Promise.resolve({ id: 'contact-test' }))
     flushSync(() => {
@@ -351,6 +397,7 @@ describe('form and modal components', () => {
       password: 'password-demo',
     })
     await authRepository.login({ email: 'cliente-checkout@example.com', password: 'password-demo' })
+    const stockBefore = (await serviceRepository.getById('manicure-tradicional')).stock
     const createReservation = spyOn(reservationRepository, 'createDemo').and.callThrough()
     flushSync(() => {
       root.render(
@@ -364,8 +411,11 @@ describe('form and modal components', () => {
     await flushAsyncUpdates()
     await flushAsyncUpdates()
     flushSync(() => container.querySelector('#seed-checkout-cart').click())
+    expect(container.querySelector('#checkout-first-name').value).toBe('Cliente')
+    expect(container.querySelector('#checkout-last-name').value).toBe('Checkout')
+    expect(container.querySelector('#checkout-email').value).toBe('cliente-checkout@example.com')
+    expect(container.querySelector('#checkout-phone').value).toBe('+56 9 1234 5678')
     submitForm()
-    expect(container.textContent).toContain('Ingresa tu nombre.')
     expect(container.textContent).toContain('Selecciona una fecha.')
     expect(createReservation).not.toHaveBeenCalled()
 
@@ -376,10 +426,6 @@ describe('form and modal components', () => {
       String(tomorrow.getMonth() + 1).padStart(2, '0'),
       String(tomorrow.getDate()).padStart(2, '0'),
     ].join('-')
-    setFieldValue('#checkout-first-name', ' Cliente ')
-    setFieldValue('#checkout-last-name', 'Ejemplo')
-    setFieldValue('#checkout-email', ' cliente@example.com ')
-    setFieldValue('#checkout-phone', ' +56 9 1234 5678 ')
     setFieldValue('#checkout-date', appointmentDate)
     setFieldValue('#checkout-time', '11:30')
     flushSync(() => container.querySelector('#payment-in-studio').click())
@@ -392,9 +438,11 @@ describe('form and modal components', () => {
     const reservations = await reservationRepository.getAll()
     expect(reservations[reservations.length - 1].customer).toEqual(jasmine.objectContaining({
       firstName: 'Cliente',
-      email: 'cliente@example.com',
+      lastName: 'Checkout',
+      email: 'cliente-checkout@example.com',
       phone: '+56 9 1234 5678',
     }))
+    expect((await serviceRepository.getById('manicure-tradicional')).stock).toBe(stockBefore - 1)
   })
 
   it('renders an accessible modal and closes it with Escape', () => {

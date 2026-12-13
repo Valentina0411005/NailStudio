@@ -1,7 +1,7 @@
 import { createService } from '../models/service.js'
 
 function cloneService(service) {
-  return { ...service, features: [...(service.features || [])] }
+  return { ...service, stock: service.stock ?? 0, features: [...(service.features || [])] }
 }
 
 function createUniqueId(name, services) {
@@ -75,6 +75,29 @@ export function createInMemoryServiceRepository(initialServices = []) {
       if (!service) throw new Error('No se encontró el servicio seleccionado.')
       service.status = isActive ? 'Disponible' : 'Inactivo'
       return cloneService(service)
+    },
+    async reserveStock(serviceIds) {
+      if (!Array.isArray(serviceIds) || serviceIds.length === 0) {
+        throw new Error('Selecciona al menos un servicio para reservar.')
+      }
+
+      const quantities = new Map()
+      serviceIds.forEach((id) => quantities.set(id, (quantities.get(id) || 0) + 1))
+      const servicesToReserve = [...quantities].map(([id, quantity]) => {
+        const service = services.find((item) => item.id === id)
+        if (!service || service.status === 'Inactivo') {
+          throw new Error('Uno de los servicios seleccionados ya no está disponible.')
+        }
+        if (!Number.isInteger(service.stock) || service.stock < quantity) {
+          throw new Error(`No quedan cupos disponibles para ${service.name}.`)
+        }
+        return { service, quantity }
+      })
+
+      servicesToReserve.forEach(({ service, quantity }) => {
+        service.stock -= quantity
+      })
+      return servicesToReserve.map(({ service }) => cloneService(service))
     },
     async delete(id) {
       const index = services.findIndex((service) => service.id === id)

@@ -38,6 +38,7 @@ export function AdminServiceDetailPage() {
               <dl className="admin-detail-list">
                 <div><dt>Precio</dt><dd>{formatAdminCurrency(service.price)}</dd></div>
                 <div><dt>Duración estimada</dt><dd>{service.durationMinutes} minutos</dd></div>
+                <div><dt>Cupos disponibles</dt><dd>{service.stock}</dd></div>
                 <div><dt>Descripción breve</dt><dd>{service.description}</dd></div>
               </dl>
               {service.features.length > 0 && (

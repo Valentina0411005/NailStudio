@@ -617,6 +617,70 @@
   margin-top: 1.4rem;
 }
 
+.service-reviews-section {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.service-reviews-section > h2,
+.service-review-form h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.service-review-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.service-review-card {
+  padding: 1.2rem;
+}
+
+.service-review-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.service-review-heading > span,
+.service-review-rating label {
+  color: var(--color-gold);
+}
+
+.service-review-card time {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.service-review-form {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 42rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+}
+
+.service-review-rating {
+  display: flex;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+}
+
+.service-review-rating label {
+  cursor: pointer;
+  font-size: 1.5rem;
+}
+
+.service-review-rating input {
+  accent-color: var(--color-gold);
+}
+
 .demo-price-note {
   margin-top: 1rem;
   color: #958789;

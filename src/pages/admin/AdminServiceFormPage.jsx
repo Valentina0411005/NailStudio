@@ -16,6 +16,7 @@ const blankService = {
   fullDescription: '',
   categoryId: '',
   price: '',
+  stock: '0',
   durationMinutes: '',
   image: '',
   features: '',
@@ -42,6 +43,7 @@ export function AdminServiceFormPage() {
       ? {
           ...data.service,
           price: String(data.service.price),
+          stock: String(data.service.stock),
           durationMinutes: String(data.service.durationMinutes),
           features: data.service.features.join(', '),
         }
@@ -70,6 +72,7 @@ export function AdminServiceFormPage() {
       categoryId: category.id,
       categoryName: category.name,
       price: Number(values.price),
+      stock: Number(values.stock),
       durationMinutes: Number(values.durationMinutes),
       image: values.image.trim(),
       features: values.features.split(',').map((feature) => feature.trim()).filter(Boolean),
@@ -109,6 +112,7 @@ export function AdminServiceFormPage() {
               </select>
             </div>
             <FormField id="service-price" name="price" label="Precio (CLP)" type="number" min="1" step="1" value={values.price} onChange={updateField} required />
+            <FormField id="service-stock" name="stock" label="Cupos disponibles" type="number" min="0" step="1" value={values.stock} onChange={updateField} required />
             <FormField id="service-duration" name="durationMinutes" label="Duración estimada (minutos)" type="number" min="1" step="1" value={values.durationMinutes} onChange={updateField} required />
             <FormField
               id="service-image"

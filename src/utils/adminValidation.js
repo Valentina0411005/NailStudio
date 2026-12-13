@@ -16,11 +16,15 @@ export function validateServiceForm(values, categories) {
 
   const price = Number(values.price)
   const durationMinutes = Number(values.durationMinutes)
+  const stock = Number(values.stock)
   if (!Number.isInteger(price) || price <= 0) {
     return 'El precio debe ser un monto positivo expresado en pesos enteros.'
   }
   if (!Number.isInteger(durationMinutes) || durationMinutes <= 0) {
     return 'La duración debe expresarse en minutos enteros positivos.'
+  }
+  if (!Number.isInteger(stock) || stock < 0) {
+    return 'Los cupos disponibles deben ser un entero igual o mayor que cero.'
   }
   return ''
 }

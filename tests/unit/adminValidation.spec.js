@@ -16,6 +16,7 @@ describe('administrative form validation', () => {
       image: '/images/manicure.jpg',
       categoryId: 'manicure',
       price: '18000',
+      stock: '5',
       durationMinutes: '45',
     }
 
@@ -24,6 +25,10 @@ describe('administrative form validation', () => {
       .toBe('El precio debe ser un monto positivo expresado en pesos enteros.')
     expect(validateServiceForm({ ...values, durationMinutes: '45.5' }, categories))
       .toBe('La duración debe expresarse en minutos enteros positivos.')
+    expect(validateServiceForm({ ...values, stock: '-1' }, categories))
+      .toBe('Los cupos disponibles deben ser un entero igual o mayor que cero.')
+    expect(validateServiceForm({ ...values, stock: '1.5' }, categories))
+      .toBe('Los cupos disponibles deben ser un entero igual o mayor que cero.')
     expect(validateServiceForm({ ...values, categoryId: 'missing' }, categories))
       .toBe('Selecciona una categoría válida.')
   })

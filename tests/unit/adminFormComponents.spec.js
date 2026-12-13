@@ -75,6 +75,7 @@ describe('administrative form components', () => {
     setFieldValue('#service-description', 'Descripción breve')
     setFieldValue('#service-full-description', 'Descripción extendida de prueba')
     setFieldValue('#service-price', '18000')
+    setFieldValue('#service-stock', '8')
     setFieldValue('#service-duration', '45')
     setFieldValue('#service-image', '/images/service.jpg')
     submitForm()
@@ -83,6 +84,7 @@ describe('administrative form components', () => {
     expect(createSpy).toHaveBeenCalledWith(jasmine.objectContaining({
       name: 'Servicio de prueba',
       price: 18000,
+      stock: 8,
       durationMinutes: 45,
     }))
     expect(container.querySelector('#save-result')).toBeTruthy()
