@@ -8,7 +8,7 @@ export function PromotionCard({ promotion }) {
     <Card className="promotion-card h-100">
       <img
         className="promotion-image"
-        src={promotion.image}
+        src={promotion.displayImage || promotion.image}
         alt={`Imagen ilustrativa: ${promotion.name}`}
         loading="lazy"
       />

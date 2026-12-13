@@ -7,6 +7,7 @@ import { FormField } from '../../components/ui/FormField.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { adminUserRepository } from '../../services/adminUserRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { validateAdminUserForm } from '../../utils/adminValidation.js'
 
 const blankUser = {
@@ -15,6 +16,7 @@ const blankUser = {
   phone: '',
   role: 'customer',
   status: 'Activo',
+  password: '',
 }
 
 export function AdminUserFormPage() {
@@ -38,7 +40,9 @@ export function AdminUserFormPage() {
   async function submitUser(event) {
     event.preventDefault()
     setActionError('')
-    const validationError = validateAdminUserForm(values)
+    const validationError = validateAdminUserForm(values, {
+      requirePassword: apiConfig.dataSource === 'rest' && !isEditing,
+    })
     if (validationError) {
       setActionError(validationError)
       return
@@ -50,6 +54,7 @@ export function AdminUserFormPage() {
       phone: values.phone.trim(),
       role: values.role,
       status: values.status,
+      ...(apiConfig.dataSource === 'rest' && values.password ? { password: values.password } : {}),
     }
     try {
       if (isEditing) await adminUserRepository.update(userId, userData)
@@ -75,6 +80,18 @@ export function AdminUserFormPage() {
             <FormField id="user-name" name="name" label="Nombre completo" value={values.name} onChange={updateField} required />
             <FormField id="user-email" name="email" label="Correo electrónico" type="email" value={values.email} onChange={updateField} required />
             <FormField id="user-phone" name="phone" label="Teléfono" type="tel" value={values.phone} onChange={updateField} required />
+            {apiConfig.dataSource === 'rest' && !isEditing && (
+              <FormField
+                autoComplete="new-password"
+                id="user-password"
+                name="password"
+                label="Contraseña temporal"
+                type="password"
+                value={values.password}
+                onChange={updateField}
+                required
+              />
+            )}
             <div className="studio-form-field">
               <label className="form-label" htmlFor="user-role">Rol visual</label>
               <select id="user-role" name="role" className="form-select" value={values.role} onChange={updateField}>

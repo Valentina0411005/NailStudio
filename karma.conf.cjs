@@ -23,7 +23,7 @@ module.exports = function (config) {
             },
           },
           {
-            test: /\.(png|jpe?g|svg)$/i,
+            test: /\.(avif|png|jpe?g|svg|webp)$/i,
             type: 'asset/resource',
           },
         ],

@@ -7,11 +7,13 @@ import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { siteConfig } from '../../data/siteConfig.js'
 import { contactRepository } from '../../services/contactRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { validateContactMessage } from '../../utils/customerValidation.js'
 
 const initialValues = {
   name: '',
   email: '',
+  phone: '',
   subject: '',
   message: '',
 }
@@ -32,7 +34,7 @@ export function ContactPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validateContactMessage(values)
+    const nextErrors = validateContactMessage(values, { requirePhone: apiConfig.dataSource === 'rest' })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       setStatus({ kind: 'invalid', error: null, receipt: null })
@@ -44,6 +46,7 @@ export function ContactPage() {
       const receipt = await contactRepository.submit({
         name: values.name.trim(),
         email: values.email.trim(),
+        ...(apiConfig.dataSource === 'rest' ? { phone: values.phone.trim() } : {}),
         subject: values.subject.trim(),
         message: values.message.trim(),
       })
@@ -86,6 +89,19 @@ export function ContactPage() {
               type="email"
               value={values.email}
             />
+            {apiConfig.dataSource === 'rest' && (
+              <FormField
+                autoComplete="tel"
+                error={errors.phone}
+                id="contact-phone"
+                label="Teléfono"
+                name="phone"
+                onChange={handleChange}
+                required
+                type="tel"
+                value={values.phone}
+              />
+            )}
             <FormField
               error={errors.subject}
               id="contact-subject"

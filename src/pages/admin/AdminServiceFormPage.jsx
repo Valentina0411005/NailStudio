@@ -7,6 +7,7 @@ import { FormField } from '../../components/ui/FormField.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { categoryRepository } from '../../services/categoryRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
 import { validateServiceForm } from '../../utils/adminValidation.js'
 
@@ -43,7 +44,7 @@ export function AdminServiceFormPage() {
       ? {
           ...data.service,
           price: String(data.service.price),
-          stock: String(data.service.stock),
+          stock: Number.isInteger(data.service.stock) ? String(data.service.stock) : '',
           durationMinutes: String(data.service.durationMinutes),
           features: data.service.features.join(', '),
         }
@@ -58,7 +59,9 @@ export function AdminServiceFormPage() {
   async function submitService(event) {
     event.preventDefault()
     setActionError('')
-    const validationError = validateServiceForm(values, categories)
+    const validationError = validateServiceForm(values, categories, {
+      supportsStock: apiConfig.dataSource !== 'rest',
+    })
     if (validationError) {
       setActionError(validationError)
       return
@@ -112,7 +115,9 @@ export function AdminServiceFormPage() {
               </select>
             </div>
             <FormField id="service-price" name="price" label="Precio (CLP)" type="number" min="1" step="1" value={values.price} onChange={updateField} required />
-            <FormField id="service-stock" name="stock" label="Cupos disponibles" type="number" min="0" step="1" value={values.stock} onChange={updateField} required />
+            {apiConfig.dataSource === 'rest'
+              ? <p className="admin-form-note">El backend controla la disponibilidad mediante la agenda de citas.</p>
+              : <FormField id="service-stock" name="stock" label="Cupos disponibles" type="number" min="0" step="1" value={values.stock} onChange={updateField} required />}
             <FormField id="service-duration" name="durationMinutes" label="Duración estimada (minutos)" type="number" min="1" step="1" value={values.durationMinutes} onChange={updateField} required />
             <FormField
               id="service-image"

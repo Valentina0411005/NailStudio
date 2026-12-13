@@ -6,7 +6,8 @@ import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
 import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
-import { validateRegistration } from '../../utils/customerValidation.js'
+import { apiConfig } from '../../services/apiConfig.js'
+import { registrationCommunes, registrationRegion, validateRegistration } from '../../utils/customerValidation.js'
 
 const initialValues = {
   firstName: '',
@@ -16,6 +17,9 @@ const initialValues = {
   password: '',
   confirmPassword: '',
   acceptedTerms: false,
+  address: '',
+  region: registrationRegion,
+  commune: '',
 }
 
 export function RegisterPage() {
@@ -36,7 +40,8 @@ export function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validateRegistration(values)
+    const isRestSource = apiConfig.dataSource === 'rest'
+    const nextErrors = validateRegistration(values, { requireBackendFields: isRestSource })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       return
@@ -50,6 +55,11 @@ export function RegisterPage() {
         email: values.email,
         phone: values.phone,
         password: values.password,
+        ...(isRestSource ? {
+          address: values.address,
+          region: values.region,
+          commune: values.commune,
+        } : {}),
       })
       setFeedback({
         variant: 'success',
@@ -136,6 +146,54 @@ export function RegisterPage() {
                 value={values.phone}
               />
             </div>
+            {apiConfig.dataSource === 'rest' && (
+              <>
+                <div className="col-12">
+                  <FormField
+                    autoComplete="street-address"
+                    error={errors.address}
+                    id="register-address"
+                    label="Dirección"
+                    name="address"
+                    onChange={handleChange}
+                    required
+                    value={values.address}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <div className="studio-form-field">
+                    <label className="form-label" htmlFor="register-region">Región</label>
+                    <input
+                      className={`form-control${errors.region ? ' is-invalid' : ''}`}
+                      id="register-region"
+                      readOnly
+                      value={values.region}
+                    />
+                    {errors.region && <div className="invalid-feedback">{errors.region}</div>}
+                  </div>
+                </div>
+                <div className="col-md-6">
+                  <div className="studio-form-field">
+                    <label className="form-label" htmlFor="register-commune">Comuna</label>
+                    <select
+                      aria-invalid={Boolean(errors.commune)}
+                      className={`form-select${errors.commune ? ' is-invalid' : ''}`}
+                      id="register-commune"
+                      name="commune"
+                      onChange={handleChange}
+                      required
+                      value={values.commune}
+                    >
+                      <option value="">Selecciona tu comuna</option>
+                      {registrationCommunes.map((commune) => (
+                        <option key={commune} value={commune}>{commune}</option>
+                      ))}
+                    </select>
+                    {errors.commune && <div className="invalid-feedback">{errors.commune}</div>}
+                  </div>
+                </div>
+              </>
+            )}
             <div className="col-md-6">
               <FormField
                 autoComplete="off"
@@ -198,13 +256,15 @@ export function RegisterPage() {
             {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
           </button>
         </Form>
-        <GoogleAuthButton
-          disabled={isSubmitting || isGoogleSubmitting}
-          isSubmitting={isGoogleSubmitting}
-          label="Registrarse con Google"
-          onCredential={handleGoogleCredential}
-          providerText="signup_with"
-        />
+        {apiConfig.dataSource !== 'rest' && (
+          <GoogleAuthButton
+            disabled={isSubmitting || isGoogleSubmitting}
+            isSubmitting={isGoogleSubmitting}
+            label="Registrarse con Google"
+            onCredential={handleGoogleCredential}
+            providerText="signup_with"
+          />
+        )}
         <p className="account-form-footnote">
           ¿Ya tienes cuenta? <Link to="/account/login">Ir a iniciar sesión</Link>
         </p>

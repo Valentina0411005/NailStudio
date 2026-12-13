@@ -22,6 +22,17 @@ describe('calculateCartTotals', () => {
     })
   })
 
+  it('applies an API promotion only to its selected service', () => {
+    expect(calculateCartTotals(items, false, {
+      serviceId: 'service-1',
+      discountPercent: 15,
+    })).toEqual({
+      subtotal: 44000,
+      discount: 2700,
+      total: 41300,
+    })
+  })
+
   it('returns zero totals for an empty cart', () => {
     expect(calculateCartTotals([])).toEqual({
       subtotal: 0,

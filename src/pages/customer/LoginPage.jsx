@@ -6,6 +6,7 @@ import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
 import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { validateLogin } from '../../utils/customerValidation.js'
 
 const initialValues = { email: '', password: '' }
@@ -120,12 +121,14 @@ export function LoginPage() {
             {isSubmitting ? 'Ingresando…' : 'Iniciar sesión'}
           </button>
         </Form>
-        <GoogleAuthButton
-          disabled={isSubmitting || isGoogleSubmitting}
-          isSubmitting={isGoogleSubmitting}
-          label="Ingresar con Google"
-          onCredential={handleGoogleCredential}
-        />
+        {apiConfig.dataSource !== 'rest' && (
+          <GoogleAuthButton
+            disabled={isSubmitting || isGoogleSubmitting}
+            isSubmitting={isGoogleSubmitting}
+            label="Ingresar con Google"
+            onCredential={handleGoogleCredential}
+          />
+        )}
         <nav className="account-form-links" aria-label="Opciones de cuenta">
           <Link to="/account/recovery">¿Olvidaste tu contraseña?</Link>
           <Link

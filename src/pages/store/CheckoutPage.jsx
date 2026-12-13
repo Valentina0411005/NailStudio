@@ -10,8 +10,10 @@ import { useCart } from '../../hooks/useCart.js'
 import { authRepository } from '../../services/authRepository.js'
 import { paymentRepository } from '../../services/paymentRepository.js'
 import { reservationRepository } from '../../services/reservationRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { validateCheckout } from '../../utils/customerValidation.js'
 import { EmptyState } from '../../components/EmptyState.jsx'
+import { Alert } from '../../components/ui/Alert.jsx'
 
 const appointmentTimes = ['10:00', '11:30', '13:00', '15:00', '16:30']
 
@@ -36,11 +38,33 @@ const initialValues = {
 
 export function CheckoutPage() {
   const navigate = useNavigate()
-  const { items, subtotal, discount, total, clearCart } = useCart()
-  const [values, setValues] = useState(initialValues)
+  const { items, checkoutItems, subtotal, discount, total, clearCart } = useCart()
+  const [values, setValues] = useState({
+    ...initialValues,
+    ...(apiConfig.dataSource === 'rest' ? { paymentMethod: 'flow' } : {}),
+  })
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [profileState, setProfileState] = useState({ isLoading: true, error: null })
+  const [availability, setAvailability] = useState({
+    key: '',
+    isLoading: false,
+    error: null,
+    slots: [],
+  })
+
+  const isRestSource = apiConfig.dataSource === 'rest'
+  const availabilityKey = `${values.date}|${items.map((item) => item.id).join(',')}`
+  const hasAvailabilityForSelection = availability.key === availabilityKey
+  const availabilityIsLoading = Boolean(
+    values.date && items.length > 0 && (!hasAvailabilityForSelection || availability.isLoading),
+  )
+  const availabilityError = hasAvailabilityForSelection ? availability.error : null
+  const availabilitySlots = hasAvailabilityForSelection
+    ? availability.slots
+    : isRestSource
+      ? []
+      : appointmentTimes.map((time) => ({ time, available: true }))
 
   useEffect(() => {
     let active = true
@@ -67,9 +91,32 @@ export function CheckoutPage() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!values.date || items.length === 0) return undefined
+
+    let active = true
+    const requestKey = `${values.date}|${items.map((item) => item.id).join(',')}`
+    reservationRepository.getAvailability({
+      date: values.date,
+      serviceIds: items.map((item) => item.id),
+    }).then((slots) => {
+      if (active) setAvailability({ key: requestKey, isLoading: false, error: null, slots })
+    }).catch((error) => {
+      if (active) setAvailability({ key: requestKey, isLoading: false, error, slots: [] })
+    })
+
+    return () => {
+      active = false
+    }
+  }, [isRestSource, items, values.date])
+
   function handleChange(event) {
     const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value }))
+    setValues((current) => ({
+      ...current,
+      [name]: value,
+      ...(name === 'date' ? { time: '' } : {}),
+    }))
     setErrors((current) => ({ ...current, [name]: undefined }))
   }
 
@@ -79,10 +126,14 @@ export function CheckoutPage() {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
+    if (isRestSource && !availabilitySlots.some((slot) => slot.time === values.time && slot.available)) {
+      setErrors((current) => ({ ...current, time: 'Ese horario no está disponible. Selecciona otro.' }))
+      return
+    }
+
     setIsSubmitting(true)
     try {
-      if (values.paymentMethod === 'mercadopago') {
-        const origin = window.location.origin
+      if (isRestSource || values.paymentMethod === 'mercadopago') {
         const payment = await paymentRepository.createCheckout({
           customer: {
             firstName: values.firstName.trim(),
@@ -94,15 +145,7 @@ export function CheckoutPage() {
             date: values.date,
             time: values.time,
           },
-          items,
-          subtotal,
-          discount,
-          total,
-          returnUrls: {
-            success: `${origin}/checkout/success/{reservationId}`,
-            failure: `${origin}/checkout/failure`,
-            pending: `${origin}/checkout/failure`,
-          },
+          items: checkoutItems,
         })
         window.location.assign(payment.checkoutUrl)
         return
@@ -217,6 +260,9 @@ export function CheckoutPage() {
 
                 <fieldset className="checkout-fieldset">
                   <legend>Preferencia de atención</legend>
+                  {availabilityError && (
+                    <Alert variant="danger">No se pudieron consultar los horarios: {availabilityError.message}</Alert>
+                  )}
                   <div className="row g-3">
                     <div className="col-md-6">
                       <FormField
@@ -245,11 +291,19 @@ export function CheckoutPage() {
                           value={values.time}
                         >
                           <option value="">Selecciona un horario</option>
-                          {appointmentTimes.map((time) => (
-                            <option key={time} value={time}>{time}</option>
+                          {availabilitySlots.map(({ time, available }) => (
+                            <option disabled={!available || availabilityIsLoading} key={time} value={time}>
+                              {time}{available ? '' : ' · No disponible'}
+                            </option>
                           ))}
                         </select>
                         {errors.time && <div className="invalid-feedback d-block" id="checkout-time-error">{errors.time}</div>}
+                        {availabilityIsLoading && <small>Consultando horarios disponibles...</small>}
+                        {isRestSource && !availabilityIsLoading && values.date && !availabilityError
+                          && availabilitySlots.every((slot) => !slot.available) && (
+                            <small>No quedan horarios disponibles para esta fecha.</small>
+                        )}
+                        {isRestSource && !values.date && <small>Primero selecciona una fecha para consultar horarios.</small>}
                       </div>
                     </div>
                   </div>
@@ -258,47 +312,65 @@ export function CheckoutPage() {
                 <fieldset className="checkout-fieldset">
                   <legend>Método de pago</legend>
                   <div className="checkout-payment-options">
-                    <label htmlFor="payment-in-studio">
-                      <input
-                        checked={values.paymentMethod === 'presencial'}
-                        id="payment-in-studio"
-                        name="paymentMethod"
-                        onChange={handleChange}
-                        type="radio"
-                        value="presencial"
-                      />
-                      <span>Pago presencial en el estudio</span>
-                    </label>
-                    <label htmlFor="payment-to-coordinate">
-                      <input
-                        checked={values.paymentMethod === 'coordinar'}
-                        id="payment-to-coordinate"
-                        name="paymentMethod"
-                        onChange={handleChange}
-                        type="radio"
-                        value="coordinar"
-                      />
-                      <span>Definir método con el estudio</span>
-                    </label>
-                    <label htmlFor="payment-mercadopago">
-                      <input
-                        checked={values.paymentMethod === 'mercadopago'}
-                        id="payment-mercadopago"
-                        name="paymentMethod"
-                        onChange={handleChange}
-                        type="radio"
-                        value="mercadopago"
-                      />
-                      <span>Pago online con Mercado Pago (requiere backend configurado)</span>
-                    </label>
+                    {!isRestSource && (
+                      <>
+                        <label htmlFor="payment-in-studio">
+                          <input
+                            checked={values.paymentMethod === 'presencial'}
+                            id="payment-in-studio"
+                            name="paymentMethod"
+                            onChange={handleChange}
+                            type="radio"
+                            value="presencial"
+                          />
+                          <span>Pago presencial en el estudio</span>
+                        </label>
+                        <label htmlFor="payment-to-coordinate">
+                          <input
+                            checked={values.paymentMethod === 'coordinar'}
+                            id="payment-to-coordinate"
+                            name="paymentMethod"
+                            onChange={handleChange}
+                            type="radio"
+                            value="coordinar"
+                          />
+                          <span>Definir método con el estudio</span>
+                        </label>
+                        <label htmlFor="payment-mercadopago">
+                          <input
+                            checked={values.paymentMethod === 'mercadopago'}
+                            id="payment-mercadopago"
+                            name="paymentMethod"
+                            onChange={handleChange}
+                            type="radio"
+                            value="mercadopago"
+                          />
+                          <span>Pago online con Mercado Pago (requiere backend configurado)</span>
+                        </label>
+                      </>
+                    )}
+                    {isRestSource && (
+                      <label htmlFor="payment-flow">
+                        <input
+                          checked={values.paymentMethod === 'flow'}
+                          id="payment-flow"
+                          name="paymentMethod"
+                          onChange={handleChange}
+                          type="radio"
+                          value="flow"
+                        />
+                        <span>Pago en línea seguro con Flow</span>
+                      </label>
+                    )}
                   </div>
                   {errors.paymentMethod && <p className="field-error">{errors.paymentMethod}</p>}
                 </fieldset>
 
-                <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
+                <button className="btn btn-brand studio-button" disabled={isSubmitting || availabilityIsLoading} type="submit">
                   {isSubmitting
-                    ? values.paymentMethod === 'mercadopago' ? 'Conectando con Mercado Pago...' : 'Preparando solicitud...'
-                    : values.paymentMethod === 'mercadopago' ? 'Continuar a Mercado Pago' : 'Crear solicitud'}
+                    ? isRestSource || values.paymentMethod === 'mercadopago' ? 'Conectando con el pago...' : 'Preparando solicitud...'
+                    : isRestSource ? 'Continuar a Flow'
+                      : values.paymentMethod === 'mercadopago' ? 'Continuar a Mercado Pago' : 'Crear solicitud'}
                 </button>
               </Form>
             </section>

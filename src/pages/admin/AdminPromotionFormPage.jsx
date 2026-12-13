@@ -7,6 +7,8 @@ import { FormField } from '../../components/ui/FormField.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { promotionRepository } from '../../services/promotionRepository.js'
+import { serviceRepository } from '../../services/serviceRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { validatePromotionForm } from '../../utils/adminValidation.js'
 
 const blankPromotion = {
@@ -26,24 +28,42 @@ export function AdminPromotionFormPage() {
   const navigate = useNavigate()
   const [draftValues, setDraftValues] = useState(null)
   const [actionError, setActionError] = useState('')
-  const loadPromotion = useCallback(
-    () => promotionId
-      ? promotionRepository.getById(promotionId, { includeInactive: true })
-      : Promise.resolve(null),
+  const loadData = useCallback(
+    async () => {
+      const [promotion, services] = await Promise.all([
+        promotionId
+          ? promotionRepository.getById(promotionId, { includeInactive: true })
+          : Promise.resolve(null),
+        apiConfig.dataSource === 'rest' ? serviceRepository.getAll() : Promise.resolve([]),
+      ])
+      return { promotion, services }
+    },
     [promotionId],
   )
-  const { data: promotion, isLoading, error } = useAsyncData(loadPromotion)
+  const { data, isLoading, error } = useAsyncData(loadData)
+  const promotion = data?.promotion
+  const services = data?.services || []
   const values = draftValues ?? (promotion
     ? {
         ...promotion,
         originalPrice: String(promotion.originalPrice),
         promotionalPrice: String(promotion.promotionalPrice),
+        serviceDiscounts: promotion.serviceDiscounts || {},
       }
-    : blankPromotion)
+    : { ...blankPromotion, serviceDiscounts: {} })
 
   function updateField(event) {
     const { name, value } = event.target
     setDraftValues((current) => ({ ...(current || values), [name]: value }))
+  }
+
+  function updateServiceDiscount(serviceId, value) {
+    setDraftValues((current) => {
+      const next = { ...(current || values), serviceDiscounts: { ...(current || values).serviceDiscounts } }
+      if (value) next.serviceDiscounts[serviceId] = Number(value)
+      else delete next.serviceDiscounts[serviceId]
+      return next
+    })
   }
 
   async function submitPromotion(event) {
@@ -51,7 +71,9 @@ export function AdminPromotionFormPage() {
     setActionError('')
     const originalPrice = Number(values.originalPrice)
     const promotionalPrice = Number(values.promotionalPrice)
-    const validationError = validatePromotionForm(values)
+    const validationError = validatePromotionForm(values, {
+      requireServiceDiscounts: apiConfig.dataSource === 'rest',
+    })
     if (validationError) {
       setActionError(validationError)
       return
@@ -67,6 +89,7 @@ export function AdminPromotionFormPage() {
       startDate: values.startDate,
       endDate: values.endDate,
       status: values.status,
+      serviceDiscounts: values.serviceDiscounts || {},
     }
     try {
       if (isEditing) await promotionRepository.update(promotionId, promotionData)
@@ -107,6 +130,29 @@ export function AdminPromotionFormPage() {
             <label className="form-label" htmlFor="promotion-description">Descripción</label>
             <textarea id="promotion-description" name="description" className="form-control" rows="3" value={values.description} onChange={updateField} required />
           </div>
+          {apiConfig.dataSource === 'rest' && (
+            <fieldset className="studio-form-field">
+              <legend>Servicios incluidos y descuento</legend>
+              <div className="admin-form-grid">
+                {services.map((service) => (
+                  <div className="studio-form-field" key={service.id}>
+                    <label className="form-label" htmlFor={`promotion-service-${service.id}`}>{service.name}</label>
+                    <select
+                      className="form-select"
+                      id={`promotion-service-${service.id}`}
+                      onChange={(event) => updateServiceDiscount(service.id, event.target.value)}
+                      value={values.serviceDiscounts?.[service.id] || ''}
+                    >
+                      <option value="">No incluir</option>
+                      <option value="5">5%</option>
+                      <option value="15">15%</option>
+                      <option value="20">20%</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <div className="admin-inline-actions">
             <Button type="submit">{isEditing ? 'Guardar cambios' : 'Crear promoción'}</Button>
             <Link className="btn btn-outline-brand studio-button" to="/admin/promotions">Cancelar</Link>

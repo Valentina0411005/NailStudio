@@ -51,5 +51,11 @@ export function createInMemoryAuthRepository() {
     async getSession() {
       return currentUser ? { ...currentUser } : null
     },
+    async requestPasswordRecovery() {
+      throw new Error('La recuperación por correo requiere conectar y configurar el backend.')
+    },
+    async resetPassword() {
+      throw new Error('El cambio de contraseña requiere conectar y configurar el backend.')
+    },
   }
 }

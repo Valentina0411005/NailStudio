@@ -31,6 +31,7 @@ import { CheckoutFailurePage } from '../pages/store/CheckoutFailurePage.jsx'
 import { LoginPage } from '../pages/customer/LoginPage.jsx'
 import { RegisterPage } from '../pages/customer/RegisterPage.jsx'
 import { PasswordRecoveryPage } from '../pages/customer/PasswordRecoveryPage.jsx'
+import { PasswordResetPage } from '../pages/customer/PasswordResetPage.jsx'
 import { CustomerProfilePage } from '../pages/customer/CustomerProfilePage.jsx'
 import { NotFoundPage } from '../pages/NotFoundPage.jsx'
 
@@ -51,6 +52,7 @@ export function AppRoutes() {
         <Route path="account/login" element={<LoginPage />} />
         <Route path="account/register" element={<RegisterPage />} />
         <Route path="account/recovery" element={<PasswordRecoveryPage />} />
+        <Route path="account/reset-password" element={<PasswordResetPage />} />
         <Route path="account/profile" element={<RequireCustomerSession><CustomerProfilePage /></RequireCustomerSession>} />
         <Route path="cart" element={<RequireCustomerSession><CartPage /></RequireCustomerSession>} />
         <Route path="/checkout" element={<RequireCustomerSession><CheckoutPage /></RequireCustomerSession>} />

@@ -1,13 +1,29 @@
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phonePattern = /^[+()\d.\s-]+$/
+export const registrationRegion = 'Región Metropolitana de Santiago'
+export const registrationCommunes = Object.freeze([
+  'La Florida',
+  'Macul',
+  'Peñalolén',
+  'San Joaquín',
+  'La Granja',
+  'Puente Alto',
+  'San José de Maipo',
+])
 
-export function validateContactMessage(values) {
+export function validateContactMessage(values, { requirePhone = false } = {}) {
   const errors = {}
   if (!values.name?.trim()) errors.name = 'Ingresa tu nombre.'
   if (!values.email?.trim()) {
     errors.email = 'Ingresa tu correo electrónico.'
   } else if (!emailPattern.test(values.email.trim())) {
     errors.email = 'Ingresa un correo electrónico válido.'
+  }
+  if (requirePhone) {
+    const digits = values.phone?.replace(/\D/g, '') || ''
+    if (!values.phone?.trim() || !phonePattern.test(values.phone) || digits.length < 8 || digits.length > 20) {
+      errors.phone = 'Ingresa un teléfono válido con 8 a 20 dígitos.'
+    }
   }
   if (!values.subject?.trim()) errors.subject = 'Ingresa un asunto.'
   if (!values.message?.trim()) {
@@ -38,7 +54,7 @@ function validateContact(values) {
   return errors
 }
 
-export function validateRegistration(values) {
+export function validateRegistration(values, { requireBackendFields = false } = {}) {
   const errors = validateContact(values)
   if (!values.password?.trim()) {
     errors.password = 'Ingresa una contraseña.'
@@ -51,6 +67,22 @@ export function validateRegistration(values) {
     errors.confirmPassword = 'Las contraseñas no coinciden.'
   }
   if (!values.acceptedTerms) errors.acceptedTerms = 'Debes aceptar los términos y condiciones.'
+  if (requireBackendFields) {
+    const emailDomain = values.email?.trim().toLowerCase().split('@').pop()
+    if (values.password?.length > 10) errors.password = 'La contraseña no puede superar 10 caracteres en el backend.'
+    if (!['duoc.cl', 'profesor.duoc.cl', 'gmail.com'].includes(emailDomain)) {
+      errors.email = 'El backend acepta correos @duoc.cl, @profesor.duoc.cl o @gmail.com.'
+    }
+    if ((values.address?.trim().length || 0) < 5) {
+      errors.address = 'Ingresa una dirección de al menos 5 caracteres.'
+    }
+    if (values.region !== registrationRegion) {
+      errors.region = 'Selecciona la Región Metropolitana de Santiago.'
+    }
+    if (!registrationCommunes.includes(values.commune)) {
+      errors.commune = 'Selecciona una comuna con cobertura del estudio.'
+    }
+  }
   return errors
 }
 

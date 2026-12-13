@@ -54,6 +54,9 @@ describe('administrative form validation', () => {
       .toBe('Ingresa un teléfono válido con 8 a 15 dígitos.')
     expect(validateAdminUserForm({ ...values, role: 'owner' }))
       .toBe('Selecciona un rol válido.')
+    expect(validateAdminUserForm(values, { requirePassword: true }))
+      .toBe('La contraseña debe tener entre 8 y 72 caracteres.')
+    expect(validateAdminUserForm({ ...values, password: 'secure-pass' }, { requirePassword: true })).toBe('')
   })
 
   it('validates promotional prices and calendar dates', () => {
@@ -74,5 +77,11 @@ describe('administrative form validation', () => {
       .toBe('Selecciona fechas válidas para la promoción.')
     expect(validatePromotionForm({ ...values, startDate: '2026-12-31', endDate: '2026-12-05' }))
       .toBe('La fecha de término no puede ser anterior a la fecha de inicio.')
+    expect(validatePromotionForm(values, { requireServiceDiscounts: true }))
+      .toBe('Selecciona al menos un servicio y asígnale un descuento de 5%, 15% o 20%.')
+    expect(validatePromotionForm({
+      ...values,
+      serviceDiscounts: { 'service-1': 15 },
+    }, { requireServiceDiscounts: true })).toBe('')
   })
 })

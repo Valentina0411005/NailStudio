@@ -25,7 +25,7 @@ export function AdminServiceDetailPage() {
           <p className="admin-empty-message">No se encontró el servicio solicitado.</p>
         ) : (
           <section className="admin-detail-card">
-            <img className="admin-service-detail-image" src={service.image} alt="" />
+            <img className="admin-service-detail-image" src={service.displayImage || service.image} alt="" />
             <div className="admin-detail-content">
               <div className="admin-detail-title-row">
                 <div>
@@ -38,7 +38,9 @@ export function AdminServiceDetailPage() {
               <dl className="admin-detail-list">
                 <div><dt>Precio</dt><dd>{formatAdminCurrency(service.price)}</dd></div>
                 <div><dt>Duración estimada</dt><dd>{service.durationMinutes} minutos</dd></div>
-                <div><dt>Cupos disponibles</dt><dd>{service.stock}</dd></div>
+                {Number.isInteger(service.stock) && (
+                  <div><dt>Cupos disponibles</dt><dd>{service.stock}</dd></div>
+                )}
                 <div><dt>Descripción breve</dt><dd>{service.description}</dd></div>
               </dl>
               {service.features.length > 0 && (

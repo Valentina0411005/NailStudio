@@ -26,10 +26,12 @@ export function createRestServiceRepository({
       }
 
       const requestClient = client ?? (await import('../services/httpClient.js')).httpClient
-      const response = await requestClient.request(request)
+      const { mapResponse: requestMapper, ...httpRequest } = request
+      const response = await requestClient.request(httpRequest)
       const responseData = response.status === 204 ? null : response.data
-      return typeof contract?.mapResponse === 'function'
-        ? contract.mapResponse(responseData, response, ...args)
+      const responseMapper = contract?.mapResponse || requestMapper
+      return typeof responseMapper === 'function'
+        ? responseMapper(responseData, response, ...args)
         : responseData
     }
     return repository

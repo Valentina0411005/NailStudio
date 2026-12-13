@@ -1,7 +1,7 @@
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phonePattern = /^[+()\d.\s-]+$/
 
-export function validateServiceForm(values, categories) {
+export function validateServiceForm(values, categories, { supportsStock = true } = {}) {
   if (
     !values.name.trim()
     || !values.description.trim()
@@ -16,14 +16,14 @@ export function validateServiceForm(values, categories) {
 
   const price = Number(values.price)
   const durationMinutes = Number(values.durationMinutes)
-  const stock = Number(values.stock)
   if (!Number.isInteger(price) || price <= 0) {
     return 'El precio debe ser un monto positivo expresado en pesos enteros.'
   }
   if (!Number.isInteger(durationMinutes) || durationMinutes <= 0) {
     return 'La duración debe expresarse en minutos enteros positivos.'
   }
-  if (!Number.isInteger(stock) || stock < 0) {
+  const stock = Number(values.stock)
+  if (supportsStock && (!Number.isInteger(stock) || stock < 0)) {
     return 'Los cupos disponibles deben ser un entero igual o mayor que cero.'
   }
   return ''
@@ -36,7 +36,7 @@ export function validateCategoryForm(values) {
   return ''
 }
 
-export function validateAdminUserForm(values) {
+export function validateAdminUserForm(values, { requirePassword = false } = {}) {
   if (!values.name.trim() || !values.email.trim() || !values.phone.trim()) {
     return 'Completa el nombre, el correo electrónico y el teléfono.'
   }
@@ -51,6 +51,10 @@ export function validateAdminUserForm(values) {
   if (!['administrator', 'seller', 'customer'].includes(values.role)) {
     return 'Selecciona un rol válido.'
   }
+  const passwordLength = values.password?.length || 0
+  if (requirePassword && (passwordLength < 8 || passwordLength > 72)) {
+    return 'La contraseña debe tener entre 8 y 72 caracteres.'
+  }
   return ''
 }
 
@@ -60,7 +64,7 @@ function isValidDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-export function validatePromotionForm(values) {
+export function validatePromotionForm(values, { requireServiceDiscounts = false } = {}) {
   if (!values.name.trim() || !values.description.trim() || !values.image.trim()) {
     return 'Completa el nombre, la descripción y la fotografía de la promoción.'
   }
@@ -78,6 +82,12 @@ export function validatePromotionForm(values) {
   }
   if (values.startDate > values.endDate) {
     return 'La fecha de término no puede ser anterior a la fecha de inicio.'
+  }
+  if (requireServiceDiscounts) {
+    const discounts = Object.values(values.serviceDiscounts || {})
+    if (!discounts.length || discounts.some((discount) => ![5, 15, 20].includes(Number(discount)))) {
+      return 'Selecciona al menos un servicio y asígnale un descuento de 5%, 15% o 20%.'
+    }
   }
   return ''
 }

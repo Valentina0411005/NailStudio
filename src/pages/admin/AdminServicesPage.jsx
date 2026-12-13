@@ -10,6 +10,7 @@ import { useAdminRole } from '../../hooks/useAdminRole.js'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { categoryRepository } from '../../services/categoryRepository.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
+import { apiConfig } from '../../services/apiConfig.js'
 import { formatAdminCurrency, getAdminStatusVariant } from '../../utils/adminFormatters.js'
 
 export function AdminServicesPage() {
@@ -102,7 +103,7 @@ export function AdminServicesPage() {
                   <th scope="col">Categoría</th>
                   <th scope="col">Precio</th>
                   <th scope="col">Duración</th>
-                  <th scope="col">Cupos</th>
+                  {apiConfig.dataSource !== 'rest' && <th scope="col">Cupos</th>}
                   <th scope="col">Estado</th>
                   <th scope="col"><span className="visually-hidden">Acciones</span></th>
                 </tr>
@@ -117,7 +118,7 @@ export function AdminServicesPage() {
                     <td>{service.categoryName}</td>
                     <td>{formatAdminCurrency(service.price)}</td>
                     <td>{service.durationMinutes} min</td>
-                    <td>{service.stock}</td>
+                    {apiConfig.dataSource !== 'rest' && <td>{service.stock}</td>}
                     <td><StatusBadge variant={getAdminStatusVariant(service.status)}>{service.status}</StatusBadge></td>
                     <td>
                       <div className="admin-table-actions">

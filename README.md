@@ -19,11 +19,30 @@ npm run lint
 
 React Router DOM prepara `/` para la tienda pública y `/admin` como punto inicial del área administrativa.
 
-El layout público incluye navegación adaptable y páginas de tienda en `/services`, `/categories`, `/offers`, `/about`, `/blog` y `/contact`. El flujo de clientes y reservas está disponible en `/account/login`, `/account/register`, `/account/recovery`, `/account/profile`, `/cart`, `/checkout`, `/checkout/success/:reservationId` y `/checkout/failure`. El registro y el inicio de sesión manual usan el repositorio en memoria; la sesión se pierde al recargar o cerrar la aplicación. El inicio con Google usa Google Identity Services cuando se configura su OAuth Client ID, pero no crea una sesión de NailStudio hasta que el backend implemente el contrato de autenticación. No uses credenciales reales en el flujo en memoria. El descuento del carrito es del 10%. Las URLs de redes sociales se pueden configurar con `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL` y `VITE_TIKTOK_URL`.
+El layout público incluye navegación adaptable y páginas de tienda en `/services`, `/categories`, `/offers`, `/about`, `/blog` y `/contact`. El flujo de clientes y reservas está disponible en `/account/login`, `/account/register`, `/account/recovery`, `/account/profile`, `/cart` y `/checkout`.
 
-El catálogo contiene 12 servicios y promociones con precios y duraciones demostrativos en `src/data`. Se cargan a través de repositorios en memoria. Los formularios de contacto y reserva solo registran datos de demostración en memoria. Los formularios de cuenta validan los campos localmente, pero no crean cuentas, autentican ni transmiten contraseñas.
+## Conectar el backend
 
-El panel administrativo incluye dashboard, CRUD de servicios, categorías, usuarios y promociones, además de consultas de reservas/operaciones. Sus registros son de demostración en memoria; las operaciones provenientes del checkout también son solicitudes no confirmadas. El selector de rol en `/admin` permite visualizar los permisos de Administrador, Vendedor y Cliente: el vendedor solo consulta servicios y operaciones, y el cliente vuelve a la tienda y su perfil. Esta selección no es autenticación ni autorización real; el backend deberá validar permisos. Las estadísticas y montos no representan ventas ni pagos procesados. Las fotografías del formulario administrativo se especifican mediante una URL o ruta, no se cargan a un servidor.
+El frontend se integra con [Javy25/backendNailStudio](https://github.com/Javy25/backendNailStudio), que usa Spring Boot, Java 21 y MySQL. Para trabajar localmente:
+
+1. Configura y ejecuta el backend siguiendo sus instrucciones, incluyendo MySQL, la clave JWT y las credenciales de Flow/correo que necesites.
+2. Copia `.env.example` a `.env.local` y configura:
+
+   ```env
+   VITE_DATA_SOURCE=rest
+   VITE_API_BASE_URL=http://localhost:8080/api/v1
+   VITE_API_WITH_CREDENTIALS=true
+   ```
+
+3. Ejecuta `npm run dev` y abre `http://localhost:5173`.
+
+El modo REST conecta catálogo, categorías, registro/sesión, recuperación de contraseña, carrito autenticado, contacto, promociones, agenda de reservas y el checkout de Flow. La cookie de sesión se envía con credenciales; no almacenes tokens ni secretos del backend en el frontend. El modo predeterminado sigue siendo `memory` para permitir ejecutar el diseño sin servidor.
+
+El backend no implementa autenticación con Google, reseñas ni artículos; esas funciones no se simulan como persistentes en modo REST. Tampoco mantiene cupos de inventario por servicio: valida horarios de atención y duración para evitar reservas superpuestas. Las credenciales de Flow, correo y base de datos se configuran solo en el backend.
+
+Las URLs de redes sociales se pueden configurar con `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL` y `VITE_TIKTOK_URL`.
+
+El panel administrativo incluye dashboard, CRUD de servicios, categorías, usuarios y promociones, además de consultas de reservas/operaciones. En modo REST, los permisos dependen de la sesión y autorización del backend; el modo memoria es solo una demostración. Las fotografías del formulario administrativo se especifican mediante una URL o ruta, no se cargan a un servidor.
 
 ## Capas y decisiones de datos
 
@@ -31,15 +50,15 @@ El panel administrativo incluye dashboard, CRUD de servicios, categorías, usuar
 - `src/routes`: mapa de rutas.
 - `src/contexts` y `src/hooks`: estado del carrito y lógica reutilizable de React.
 - `src/repositories`: adaptadores de datos en memoria y REST, desacoplados de la interfaz.
-- `src/services`: selección centralizada de fuente de datos, cliente HTTP y contratos API pendientes de acuerdo.
+- `src/services`: selección centralizada de fuente de datos, cliente HTTP y contratos API.
 - `src/data` y `src/models`: ejemplos y estructura consistente de servicios.
 - `tests/unit`: pruebas con Jasmine y Karma.
 
-El repositorio en memoria es el adaptador usado por defecto. Selecciona la fuente con `VITE_DATA_SOURCE=memory` o `VITE_DATA_SOURCE=rest` y configura la URL base con `VITE_API_BASE_URL` (ver `.env.example`). En modo REST cada operación requiere su contrato acordado en `src/services/apiContracts.js`; si falta, se informa explícitamente y no se simula una respuesta. Los módulos futuros de autenticación, disponibilidad, pagos y reportes están preparados como adaptadores, pero no se conectan ni procesan pagos sin contrato.
+El repositorio en memoria es el adaptador usado por defecto. Selecciona la fuente con `VITE_DATA_SOURCE=memory` o `VITE_DATA_SOURCE=rest` y configura la URL base con `VITE_API_BASE_URL` (ver `.env.example`). Las operaciones aún no soportadas por la API se informan explícitamente; no se presenta una respuesta de demostración como si se hubiera guardado en el backend.
 
 ## Acceso con Google
 
-Las páginas de inicio de sesión y registro usan Google Identity Services para abrir el selector de cuentas cuando se configura `VITE_GOOGLE_CLIENT_ID` con un OAuth Client ID de tipo Web. También debes registrar el origen local/desplegado como origen JavaScript autorizado en Google Cloud. La respuesta de Google se entrega en memoria a `authRepository.continueWithGoogle`; no se guarda en almacenamiento del navegador. La sesión solo podrá completarse cuando el backend acuerde y configure el contrato correspondiente en `src/services/apiContracts.js`. El backend debe validar la credencial de Google; el frontend no valida tokens ni inventa endpoints.
+El inicio con Google se muestra solo en modo memoria. El backend actual no ofrece autenticación con Google; por eso la opción no aparece en modo REST.
 
 ## Publicar en GitHub Pages
 
@@ -51,6 +70,6 @@ Cuando el workflow termine correctamente, la página estará disponible en `http
 
 La lista de entidades, operaciones y decisiones que deben acordarse con backend está en [API & Service Communication Contracts](./.github/modernize/assessment/engines/facts/api-service-contracts.md). El backend debe exponer una API estable para el frontend; el navegador no debe conocer direcciones internas de microservicios.
 
-No se usa `localStorage`, `sessionStorage` ni IndexedDB. El carrito, las cuentas ficticias y la sesión de prueba existen solo en memoria; la contraseña de prueba no se devuelve en perfiles y se pierde al recargar o cerrar la aplicación. No uses credenciales reales. No se persisten tokens.
+No se almacenan tokens en el navegador. En modo REST, las cuentas, sesiones, promociones, reservas, mensajes y carritos autenticados son gestionados por el backend y su base de datos. En modo memoria, el carrito y las cuentas ficticias se pierden al recargar o cerrar la aplicación; no uses credenciales reales.
 
 Las pruebas unitarias corren con Jasmine y Karma sobre jsdom. No se utiliza Jest ni Vitest.

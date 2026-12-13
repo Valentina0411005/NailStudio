@@ -63,6 +63,15 @@ describe('customer form validation', () => {
       subject: 'Consulta',
       message: 'Quiero conocer más detalles.',
     })).toEqual({})
+    expect(validateContactMessage({
+      name: 'Cliente',
+      email: 'cliente@example.com',
+      phone: 'teléfono inválido',
+      subject: 'Consulta',
+      message: 'Quiero conocer más detalles.',
+    }, { requirePhone: true })).toEqual({
+      phone: 'Ingresa un teléfono válido con 8 a 20 dígitos.',
+    })
   })
 
   it('rejects a checkout date before today and requires a time and payment preference', () => {

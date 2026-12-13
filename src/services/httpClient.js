@@ -15,7 +15,7 @@ export function normalizeHttpError(error) {
   const responseData = error.response?.data
   const responseMessage = typeof responseData === 'string'
     ? responseData
-    : [responseData?.message, responseData?.detail, responseData?.title]
+    : [responseData?.message, responseData?.detail, responseData?.title, responseData?.error]
       .find((message) => typeof message === 'string' && message.trim())
   let message = responseMessage || error.message
 

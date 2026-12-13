@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { authRepository } from '../services/authRepository.js'
+import { apiConfig } from '../services/apiConfig.js'
 import { useCart } from '../hooks/useCart.js'
 import { Alert } from './ui/Alert.jsx'
 import { Button } from './ui/Button.jsx'
@@ -8,15 +9,23 @@ import { Button } from './ui/Button.jsx'
 export function ServiceSelectionButton({ service }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { items, addItem, removeItem } = useCart()
+  const { items, addItem, removeItem, refreshRemoteCart } = useCart()
   const [isCheckingSession, setIsCheckingSession] = useState(false)
   const [error, setError] = useState(null)
   const isSelected = items.some((item) => item.id === service.id)
-  const isOutOfStock = service.stock === 0
+  const isOutOfStock = Number.isInteger(service.stock) && service.stock === 0
 
   async function handleClick() {
     if (isSelected) {
-      removeItem(service.id)
+      setError(null)
+      setIsCheckingSession(true)
+      try {
+        await removeItem(service.id)
+      } catch (requestError) {
+        setError(requestError)
+      } finally {
+        setIsCheckingSession(false)
+      }
       return
     }
     if (isOutOfStock) return
@@ -30,7 +39,11 @@ export function ServiceSelectionButton({ service }) {
         return
       }
 
-      addItem(service)
+      if (apiConfig.dataSource === 'rest') {
+        const remoteItems = await refreshRemoteCart()
+        if (remoteItems.some((item) => item.id === service.id)) return
+      }
+      await addItem(service)
     } catch (sessionError) {
       setError(sessionError)
     } finally {

@@ -9,8 +9,13 @@ function cloneReservation(reservation) {
 
 export function createInMemoryReservationRepository({ serviceRepository } = {}) {
   const reservations = []
+  const appointmentTimes = ['10:00', '11:30', '13:00', '15:00', '16:30']
 
   return {
+    async getAvailability({ date }) {
+      if (!date) return []
+      return appointmentTimes.map((time) => ({ time, available: true }))
+    },
     async createDemo(details) {
       if (!details.items?.length) {
         throw new Error('Agrega al menos un servicio antes de continuar.')

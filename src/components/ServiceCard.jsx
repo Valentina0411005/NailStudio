@@ -16,7 +16,7 @@ export function ServiceCard({ service }) {
           alt={`Fotografía ilustrativa de ${service.name}`}
           className="service-product-image"
           loading="lazy"
-          src={service.image}
+          src={service.displayImage || service.image}
         />
       </Link>
       <div className="service-product-content">
@@ -28,7 +28,9 @@ export function ServiceCard({ service }) {
         <p>{service.description}</p>
         <div className="service-product-facts">
           <span>{service.durationMinutes} min</span>
-          <span>{service.stock === 0 ? 'Sin cupos' : `${service.stock} cupos disponibles`}</span>
+          {Number.isInteger(service.stock) && (
+            <span>{service.stock === 0 ? 'Sin cupos' : `${service.stock} cupos disponibles`}</span>
+          )}
           <strong>{formatCurrency(service.price)}</strong>
         </div>
         <div className="service-product-actions">

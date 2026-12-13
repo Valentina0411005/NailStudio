@@ -114,39 +114,53 @@ describe('REST integration preparation', () => {
     expect(await repository.getAll()).toEqual(['service'])
   })
 
-  it('creates a Mercado Pago checkout contract with the discounted amount and validates its redirect URL', () => {
+  it('creates a Flow checkout for the selected services and validates its redirect URL', () => {
     const checkoutRequest = apiContracts.payments.createCheckout.buildRequest({
       customer: { email: 'cliente@example.com' },
       appointment: { date: '2026-12-20', time: '10:00' },
-      items: [{ id: 'manicure', name: 'Manicure', price: 18000 }],
-      subtotal: 18000,
-      discount: 1800,
-      total: 16200,
-      returnUrls: { success: 'https://studio.example/checkout/success/{reservationId}' },
+      items: [
+        { id: 'manicure', name: 'Manicure', price: 18000, promotionId: 'promo-1' },
+        { id: 'pedicure', name: 'Pedicure', price: 26000 },
+      ],
     })
 
     expect(checkoutRequest).toEqual(jasmine.objectContaining({
       method: 'POST',
-      url: '/payments/mercadopago/checkout',
+      url: '/reservations',
       data: jasmine.objectContaining({
-        items: [{ id: 'manicure' }],
-        subtotal: 18000,
-        discount: 1800,
-        total: 16200,
-        currency: 'CLP',
+        items: [{ id: 'manicure', promotionId: 'promo-1' }, { id: 'pedicure' }],
       }),
     }))
     expect(apiContracts.payments.createCheckout.mapResponse({
-      checkoutUrl: 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=demo',
-      reservationId: 'NS-DEMO-0001',
+      checkoutUrl: 'https://sandbox.flow.cl/app/web/pay.php?token=demo',
+      id: 123,
     })).toEqual({
-      checkoutUrl: 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=demo',
-      reservationId: 'NS-DEMO-0001',
+      checkoutUrl: 'https://sandbox.flow.cl/app/web/pay.php?token=demo',
+      reservationId: '123',
     })
     expect(() => apiContracts.payments.createCheckout.mapResponse({
       checkoutUrl: 'https://example.com/fake-payment',
-      reservationId: 'NS-DEMO-0001',
+      id: 'NS-DEMO-0001',
     })).toThrowError(/URL de pago/)
+  })
+
+  it('persists cart service identifiers through the backend cart contract', () => {
+    expect(apiContracts.cart.replace([
+      { id: 'manicure-tradicional', name: 'Manicure tradicional' },
+    ])).toEqual(jasmine.objectContaining({
+      method: 'PUT',
+      url: '/cart',
+      data: { items: [{ id: 'manicure-tradicional' }] },
+    }))
+    expect(apiContracts.cart.getAll().mapResponse([
+      { id: 'manicure-tradicional', name: 'Manicure tradicional', price: 18000, durationMinutes: 45 },
+    ])).toEqual([
+      jasmine.objectContaining({
+        id: 'manicure-tradicional',
+        price: 18000,
+        durationMinutes: 45,
+      }),
+    ])
   })
 
   it('does not simulate a real payment when the backend is not configured', async () => {

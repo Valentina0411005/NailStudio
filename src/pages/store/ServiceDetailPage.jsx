@@ -58,7 +58,7 @@ export function ServiceDetailPage() {
       <div className="service-detail-layout">
         <img
           className="service-detail-image"
-          src={service.image}
+          src={service.displayImage || service.image}
           alt={`Fotografía ilustrativa de ${service.name}`}
         />
         <div className="service-detail-copy">
@@ -70,7 +70,9 @@ export function ServiceDetailPage() {
           <div className="service-detail-stats">
             <div><span>Precio</span><strong>{formatCurrency(service.price)}</strong></div>
             <div><span>Duración estimada</span><strong>{service.durationMinutes} minutos</strong></div>
-            <div><span>Cupos disponibles</span><strong>{service.stock}</strong></div>
+            {Number.isInteger(service.stock) && (
+              <div><span>Cupos disponibles</span><strong>{service.stock}</strong></div>
+            )}
           </div>
           <h2>¿Qué incluye?</h2>
           <ul className="service-feature-list">
