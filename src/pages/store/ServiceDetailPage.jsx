@@ -9,16 +9,19 @@ import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
 import { SectionTitle } from '../../components/ui/SectionTitle.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
+import { promotionRepository } from '../../services/promotionRepository.js'
+import { findActivePromotionForService, promotionalServicePrice } from '../../utils/servicePromotions.js'
 import { formatCurrency } from '../../utils/formatCurrency.js'
 
 export function ServiceDetailPage() {
   const { serviceId } = useParams()
   const loadData = useCallback(async () => {
-    const [service, services] = await Promise.all([
+    const [service, services, promotions] = await Promise.all([
       serviceRepository.getById(serviceId),
       serviceRepository.getAll(),
+      promotionRepository.getAll(),
     ])
-    return { service, services }
+    return { service, services, promotions }
   }, [serviceId])
   const { data, isLoading, error } = useAsyncData(loadData)
 
@@ -38,7 +41,12 @@ export function ServiceDetailPage() {
     )
   }
 
-  const { service, services } = data
+  const { service, services, promotions } = data
+  const promotion = findActivePromotionForService(promotions, service.id)
+  const discountPercent = promotion?.serviceDiscounts?.[service.id]
+  const discountedPrice = discountPercent
+    ? promotionalServicePrice(service.price, discountPercent)
+    : null
   const relatedServices = services
     .filter((item) => item.categoryId === service.categoryId && item.id !== service.id)
     .slice(0, 3)
@@ -67,7 +75,12 @@ export function ServiceDetailPage() {
           </div>
           <p className="service-detail-description">{service.fullDescription}</p>
           <div className="service-detail-stats">
-            <div><span>Precio</span><strong>{formatCurrency(service.price)}</strong></div>
+            <div className="service-detail-price">
+              <span>Precio</span>
+              {discountedPrice !== null && <s>{formatCurrency(service.price)}</s>}
+              <strong>{formatCurrency(discountedPrice ?? service.price)}</strong>
+              {discountPercent && <small>{discountPercent}% de descuento</small>}
+            </div>
             <div><span>Duración estimada</span><strong>{service.durationMinutes} minutos</strong></div>
           </div>
           <h2>¿Qué incluye?</h2>
@@ -75,7 +88,7 @@ export function ServiceDetailPage() {
             {service.features.map((feature) => <li key={feature}>{feature}</li>)}
           </ul>
           <div className="service-detail-actions">
-            <ServiceSelectionButton service={service} />
+            <ServiceSelectionButton service={service} promotion={promotion} />
             <Link className="service-detail-link" to="/services">Volver al catálogo</Link>
           </div>
         </div>
@@ -86,7 +99,10 @@ export function ServiceDetailPage() {
           <div className="row g-4">
             {relatedServices.map((relatedService) => (
               <div className="col-md-6 col-xl-4" key={relatedService.id}>
-                <ServiceCard service={relatedService} />
+                <ServiceCard
+                  promotion={findActivePromotionForService(promotions, relatedService.id)}
+                  service={relatedService}
+                />
               </div>
             ))}
           </div>

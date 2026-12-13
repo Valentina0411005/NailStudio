@@ -6,6 +6,7 @@ import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { useCart } from '../../src/hooks/useCart.js'
 import { ServiceSelectionButton } from '../../src/components/ServiceSelectionButton.jsx'
 import { StoreHeader } from '../../src/components/StoreHeader.jsx'
+import { authRepository } from '../../src/services/authRepository.js'
 
 const serviceFixture = {
   id: 'manicure',
@@ -95,5 +96,32 @@ describe('cart interactions', () => {
     flushSync(() => container.querySelector('.header-cart-button').click())
     expect(container.querySelector('[role="dialog"] h2').textContent).toBe('Mis reservas (1)')
     expect(container.textContent).toContain('Ver reservas')
+  })
+
+  it('shows the signed-in customer name in the store header after the session changes', async () => {
+    const getSession = spyOn(authRepository, 'getSession').and.resolveTo(null)
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(CartProvider, null, createElement(StoreHeader)),
+      ))
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flushSync(() => {})
+    expect(container.textContent).toContain('Iniciar sesión')
+
+    getSession.and.resolveTo({
+      fullName: 'Ana Pérez',
+      role: 'customer',
+    })
+    window.dispatchEvent(new Event('nailstudio:session-change'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flushSync(() => {})
+
+    const accountLink = Array.from(container.querySelectorAll('a'))
+      .find((link) => link.textContent.trim() === 'Ana Pérez')
+    expect(accountLink).toBeTruthy()
+    expect(accountLink.getAttribute('href')).toBe('/account/profile')
   })
 })

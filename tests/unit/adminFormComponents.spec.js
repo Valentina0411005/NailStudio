@@ -153,6 +153,7 @@ describe('administrative form components', () => {
     setFieldValue('#user-name', 'Usuario de prueba')
     setFieldValue('#user-email', 'usuario@example.com')
     setFieldValue('#user-phone', '+56 9 1234 5678')
+    setFieldValue('#user-password', 'securepass123')
     submitForm()
     await waitForSubmit()
 
@@ -160,6 +161,7 @@ describe('administrative form components', () => {
       name: 'Usuario de prueba',
       email: 'usuario@example.com',
       role: 'customer',
+      password: 'securepass123',
     }))
     expect(container.querySelector('#save-result')).toBeTruthy()
   })
@@ -193,6 +195,8 @@ describe('administrative form components', () => {
     setFieldValue('#promotion-start', '2027-01-01')
     setFieldValue('#promotion-end', '2027-12-31')
     setFieldValue('#promotion-description', 'Descripción de la oferta')
+    const serviceCheckbox = container.querySelector('.promotion-service-option input[type="checkbox"]')
+    flushSync(() => serviceCheckbox.click())
     submitForm()
     await waitForSubmit()
 
@@ -200,6 +204,7 @@ describe('administrative form components', () => {
       name: 'Oferta de prueba',
       originalPrice: 22000,
       promotionalPrice: 18000,
+      serviceDiscounts: jasmine.objectContaining({ 'manicure-tradicional': 5 }),
     }))
     expect(container.querySelector('#save-result')).toBeTruthy()
   })

@@ -1,19 +1,25 @@
 import { createElement, Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Modal } from '../../src/components/ui/Modal.jsx'
+import { ServiceCard } from '../../src/components/ServiceCard.jsx'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePage.jsx'
 import { StoreHomePage } from '../../src/pages/store/StoreHomePage.jsx'
 import { AppRoutes } from '../../src/routes/AppRoutes.jsx'
 import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
+import { PasswordRecoveryPage } from '../../src/pages/customer/PasswordRecoveryPage.jsx'
+import { PasswordResetPage } from '../../src/pages/customer/PasswordResetPage.jsx'
 import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
-import { GoogleAuthButton } from '../../src/components/GoogleAuthButton.jsx'
 import { ContactPage } from '../../src/pages/store/ContactPage.jsx'
+import { CheckoutPage } from '../../src/pages/store/CheckoutPage.jsx'
+import { OffersPage } from '../../src/pages/store/OffersPage.jsx'
 import { authRepository } from '../../src/services/authRepository.js'
 import { contactRepository } from '../../src/services/contactRepository.js'
+import { promotionRepository } from '../../src/services/promotionRepository.js'
 import { reservationRepository } from '../../src/services/reservationRepository.js'
+import { apiConfig } from '../../src/services/apiConfig.js'
 import { useCart } from '../../src/hooks/useCart.js'
 
 function CheckoutHarness() {
@@ -37,13 +43,35 @@ function CheckoutHarness() {
   )
 }
 
+function OffersHarness() {
+  const { items } = useCart()
+  const location = useLocation()
+  return createElement(
+    Fragment,
+    null,
+    createElement(OffersPage),
+    createElement('output', { id: 'offer-cart-count' }, String(items.length)),
+    createElement('output', { id: 'offer-path' }, `${location.pathname}${location.search}`),
+  )
+}
+
+function ServiceCardHarness({ service, promotion }) {
+  const { items } = useCart()
+  const location = useLocation()
+  return createElement(
+    Fragment,
+    null,
+    createElement(ServiceCard, { service, promotion }),
+    createElement('output', { id: 'offer-cart-count' }, String(items.length)),
+    createElement('output', { id: 'offer-path' }, `${location.pathname}${location.search}`),
+  )
+}
+
 describe('form and modal components', () => {
   let container
   let root
-  let originalGoogle
 
   beforeEach(() => {
-    originalGoogle = window.google
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -53,7 +81,6 @@ describe('form and modal components', () => {
     await authRepository.logout()
     flushSync(() => root.unmount())
     container.remove()
-    window.google = originalGoogle
   })
 
   function setFieldValue(selector, value) {
@@ -106,66 +133,174 @@ describe('form and modal components', () => {
     expect(container.querySelector('.home-intro')).toBeNull()
   })
 
-  it('shows Google sign-in and asks for its client ID before opening the account picker', async () => {
+  it('renders active promotions returned by the shared promotion repository', async () => {
+    spyOn(promotionRepository, 'getAll').and.resolveTo([{
+      id: 'special-manicure',
+      name: 'Manicure especial',
+      description: 'Una oferta especial.',
+      image: '/manicure.jpg',
+      originalPrice: 22000,
+      promotionalPrice: 18000,
+      discountPercent: 18,
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
+      status: 'Activa',
+      serviceDiscounts: {
+        'reparacion-unas': 5,
+        'kapping-gel': 15,
+        'manicure-rusa': 15,
+        'nail-art': 5,
+        'unas-polygel': 20,
+      },
+    }])
+
+    flushSync(() => {
+      root.render(createElement(
+        CartProvider,
+        null,
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(Routes, null, createElement(Route, {
+            path: '*',
+            element: createElement(OffersHarness),
+          })),
+        ),
+      ))
+    })
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Manicure especial')
+    expect(container.textContent).toContain('Una oferta especial.')
+    expect(container.textContent).toContain('Reparación de uñas')
+    expect(container.textContent).toContain('Agregar al carro')
+    expect(container.querySelectorAll('.promotion-service-card').length).toBe(5)
+
+    flushSync(() => container.querySelector('.promotion-service-card button').click())
+    await flushAsyncUpdates()
+    expect(container.querySelector('#offer-cart-count').textContent).toBe('1')
+    expect(container.querySelector('#offer-path').textContent)
+      .toMatch(/^\/cart\?promotionId=special-manicure&serviceId=(reparacion-unas|kapping-gel|manicure-rusa|nail-art|unas-polygel)$/)
+  })
+
+  it('explains when there are no active promotions', async () => {
+    spyOn(promotionRepository, 'getAll').and.resolveTo([])
+
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(OffersPage)))
+    })
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('No hay ofertas disponibles')
+  })
+
+  it('adds the chosen offer service to checkout and displays its service discount', async () => {
+    flushSync(() => {
+      root.render(createElement(
+        CartProvider,
+        null,
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/checkout?promotionId=momento-manicure&serviceId=manicure-rusa'] },
+          createElement(CheckoutPage),
+        ),
+      ))
+    })
+    await flushAsyncUpdates()
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Oferta “Momento manicure” aplicada: 15% de descuento en Manicure rusa.')
+    expect(container.textContent).toContain('$25.500')
+  })
+
+  it('shows the discounted service price in the catalog card and adds it to the cart with the offer', async () => {
+    const service = {
+      id: 'kapping-gel',
+      name: 'Kapping gel',
+      description: 'Refuerzo de uñas.',
+      image: '/images/manicure-detail.jpg',
+      price: 28000,
+      durationMinutes: 90,
+      categoryName: 'Manicure',
+      status: 'Disponible',
+    }
+    const promotion = {
+      id: 'special-manicure',
+      serviceDiscounts: { 'kapping-gel': 15 },
+    }
+
+    flushSync(() => {
+      root.render(createElement(
+        CartProvider,
+        null,
+        createElement(
+          MemoryRouter,
+          null,
+          createElement(Routes, null, createElement(Route, {
+            path: '*',
+            element: createElement(ServiceCardHarness, { service, promotion }),
+          })),
+        ),
+      ))
+    })
+
+    expect(container.querySelector('.service-product-price s').textContent).toContain('28.000')
+    expect(container.querySelector('.service-product-price strong').textContent).toContain('23.800')
+    expect(container.querySelector('.service-product-price span').textContent).toContain('15%')
+    flushSync(() => container.querySelector('.service-product-actions button').click())
+    await flushAsyncUpdates()
+    expect(container.querySelector('#offer-cart-count').textContent).toBe('1')
+    expect(container.querySelector('#offer-path').textContent)
+      .toBe('/cart?promotionId=special-manicure&serviceId=kapping-gel')
+  })
+
+  it('offers email and password sign-in without a Google option', () => {
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(LoginPage)))
     })
 
-    const googleButton = [...container.querySelectorAll('button')]
-      .find((button) => button.textContent.trim() === 'Ingresar con Google')
-    expect(googleButton).toBeTruthy()
-    flushSync(() => googleButton.click())
-    await flushAsyncUpdates()
-
-    expect(container.textContent).toContain('Configura VITE_GOOGLE_CLIENT_ID')
-    expect(await authRepository.getSession()).toBeNull()
+    expect(container.textContent).toContain('Iniciar sesión')
+    expect(container.textContent).not.toContain('Google')
   })
 
-  it('shows the Google registration option and asks for its client ID', async () => {
+  it('sends a password recovery request and tells the user to check their email', async () => {
+    const requestPasswordReset = spyOn(authRepository, 'requestPasswordReset').and.resolveTo()
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(PasswordRecoveryPage)))
+    })
+    setFieldValue('#recovery-email', 'cliente@gmail.com')
+    submitForm()
+    await flushAsyncUpdates()
+
+    expect(requestPasswordReset).toHaveBeenCalledWith({ email: 'cliente@gmail.com' })
+    expect(container.textContent).toContain('Si el correo está registrado')
+  })
+
+  it('resets the password using the token from the email link', async () => {
+    const resetPassword = spyOn(authRepository, 'resetPassword').and.resolveTo()
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/account/reset-password?token=reset-token'] },
+        createElement(PasswordResetPage),
+      ))
+    })
+    setFieldValue('#reset-password', 'newpass')
+    setFieldValue('#reset-confirm-password', 'newpass')
+    submitForm()
+    await flushAsyncUpdates()
+
+    expect(resetPassword).toHaveBeenCalledWith({ token: 'reset-token', password: 'newpass' })
+    expect(container.textContent).toContain('Tu contraseña fue actualizada')
+  })
+
+  it('offers password-based registration without a Google option', () => {
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
     })
 
-    const googleButton = [...container.querySelectorAll('button')]
-      .find((button) => button.textContent.trim() === 'Registrarse con Google')
-    expect(googleButton).toBeTruthy()
-    flushSync(() => googleButton.click())
-    await flushAsyncUpdates()
-
-    expect(container.textContent).toContain('Configura VITE_GOOGLE_CLIENT_ID')
-    expect(await authRepository.getSession()).toBeNull()
-  })
-
-  it('passes the Google credential response to its caller without persisting it', async () => {
-    let credentialCallback
-    const identity = {
-      initialize: jasmine.createSpy('initialize').and.callFake((options) => {
-        credentialCallback = options.callback
-      }),
-      renderButton: jasmine.createSpy('renderButton').and.callFake((buttonContainer) => {
-        buttonContainer.textContent = 'Google'
-      }),
-    }
-    const onCredential = jasmine.createSpy('onCredential')
-    window.google = { accounts: { id: identity } }
-
-    flushSync(() => {
-      root.render(createElement(GoogleAuthButton, {
-        clientId: 'web-client-id.apps.googleusercontent.com',
-        label: 'Ingresar con Google',
-        onCredential,
-      }))
-    })
-    await flushAsyncUpdates()
-
-    expect(identity.initialize).toHaveBeenCalledWith(jasmine.objectContaining({
-      client_id: 'web-client-id.apps.googleusercontent.com',
-      auto_select: false,
-    }))
-    expect(identity.renderButton).toHaveBeenCalled()
-    const response = { credential: 'google-id-token', select_by: 'btn' }
-    flushSync(() => credentialCallback(response))
-    expect(onCredential).toHaveBeenCalledOnceWith(response)
+    expect(container.textContent).toContain('Crear cuenta')
+    expect(container.textContent).not.toContain('Google')
   })
 
   it('registers a temporary account, logs into it, and clears both password fields', async () => {
@@ -240,6 +375,17 @@ describe('form and modal components', () => {
     expect(await authRepository.getSession()).toBeNull()
   })
 
+  it('does not request private reservations for a signed-out demo profile', async () => {
+    const getReservations = spyOn(reservationRepository, 'getByCustomerEmail').and.resolveTo([])
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(CustomerProfilePage)))
+    })
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Mi perfil')
+    expect(getReservations).not.toHaveBeenCalled()
+  })
+
   it('validates contact fields and shows a success receipt without external submission', async () => {
     spyOn(contactRepository, 'submit').and.returnValue(Promise.resolve({ id: 'contact-test' }))
     flushSync(() => {
@@ -270,8 +416,9 @@ describe('form and modal components', () => {
     expect(container.querySelector('#contact-name').value).toBe('')
   })
 
-  it('validates checkout and creates an unpaid demonstration request in memory mode', async () => {
+  it('keeps checkout on Flow and never creates a demonstration request', async () => {
     const createReservation = spyOn(reservationRepository, 'createDemo').and.callThrough()
+    spyOn(authRepository, 'getSession').and.resolveTo(null)
     flushSync(() => {
       root.render(
         createElement(
@@ -281,41 +428,20 @@ describe('form and modal components', () => {
         ),
       )
     })
+    await flushAsyncUpdates()
     flushSync(() => container.querySelector('#seed-checkout-cart').click())
-    submitForm()
-    expect(container.textContent).toContain('Ingresa tu nombre.')
-    expect(container.textContent).toContain('Selecciona una fecha.')
-    expect(createReservation).not.toHaveBeenCalled()
+    await flushAsyncUpdates()
 
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    const appointmentDate = [
-      tomorrow.getFullYear(),
-      String(tomorrow.getMonth() + 1).padStart(2, '0'),
-      String(tomorrow.getDate()).padStart(2, '0'),
-    ].join('-')
-    setFieldValue('#checkout-first-name', ' Cliente ')
-    setFieldValue('#checkout-last-name', 'Ejemplo')
-    setFieldValue('#checkout-email', ' cliente@example.com ')
-    setFieldValue('#checkout-phone', ' +56 9 1234 5678 ')
-    setFieldValue('#checkout-date', appointmentDate)
-    await flushAsyncUpdates()
-    setFieldValue('#checkout-time', '11:30')
-    submitForm()
-    await flushAsyncUpdates()
-    await flushAsyncUpdates()
-    for (let attempt = 0; attempt < 10
-      && !container.textContent.includes('no genera un cobro'); attempt += 1) {
-      await flushAsyncUpdates()
+    expect(container.textContent).toContain('Pago en línea')
+    expect(container.textContent).not.toContain('Modo de demostración')
+    if (apiConfig.dataSource === 'rest') {
+      expect(container.textContent).not.toContain('La pasarela no está conectada')
+      expect(container.querySelector('button[type="submit"]').disabled).toBeFalse()
+    } else {
+      expect(container.textContent).toContain('La pasarela no está conectada')
+      expect(container.querySelector('button[type="submit"]').disabled).toBeTrue()
     }
-
-    expect(createReservation).toHaveBeenCalledWith(jasmine.objectContaining({ paymentMethod: 'demo' }))
-    expect(container.querySelector('#checkout-path').textContent).toMatch(/^\/checkout\/success\//)
-    expect(container.querySelector('#checkout-cart-count').textContent).toBe('0')
-    const reservations = await reservationRepository.getAll()
-    expect(reservations).toHaveSize(1)
-    expect(reservations[0].paymentStatus).toBe('Pendiente')
-    expect(container.textContent).toContain('no genera un cobro')
+    expect(createReservation).not.toHaveBeenCalled()
   })
 
   it('prefills checkout contact details from the signed-in customer and asks for an appointment slot', async () => {

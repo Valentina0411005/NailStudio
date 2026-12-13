@@ -376,6 +376,36 @@
   min-width: 0;
 }
 
+.promotion-service-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.promotion-service-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.5rem 0;
+}
+
+.promotion-service-option label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.promotion-service-option input[type='checkbox'] {
+  accent-color: var(--color-rose);
+}
+
+.promotion-service-option .form-select {
+  width: auto;
+  min-width: 6rem;
+}
+
 .admin-form-card .studio-form-field .form-control:focus,
 .admin-form-card .form-select:focus,
 .admin-filter-field .form-control:focus,

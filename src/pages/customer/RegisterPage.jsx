@@ -1,10 +1,9 @@
-import { useCallback, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
 import { FormField } from '../../components/ui/FormField.jsx'
-import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
 import { validateRegistration } from '../../utils/customerValidation.js'
 import { localCommunes, localRegion } from '../../data/localCoverage.js'
@@ -25,12 +24,10 @@ const initialValues = {
 }
 
 export function RegisterPage() {
-  const navigate = useNavigate()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
 
   function handleChange(event) {
     const { name, value, checked, type } = event.target
@@ -72,19 +69,6 @@ export function RegisterPage() {
       setIsSubmitting(false)
     }
   }
-
-  const handleGoogleCredential = useCallback(async (response) => {
-    setFeedback(null)
-    setIsGoogleSubmitting(true)
-    try {
-      await authRepository.continueWithGoogle(response)
-      navigate('/account/profile')
-    } catch (error) {
-      setFeedback({ variant: 'danger', message: error.message })
-    } finally {
-      setIsGoogleSubmitting(false)
-    }
-  }, [navigate])
 
   return (
     <div className="content-container store-page-content account-page">
@@ -273,17 +257,10 @@ export function RegisterPage() {
               {feedback.variant === 'success' && <> <Link to="/account/login">Ir a iniciar sesión</Link></>}
             </Alert>
           )}
-          <button className="btn btn-brand studio-button" disabled={isSubmitting || isGoogleSubmitting} type="submit">
+          <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
             {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
           </button>
         </Form>
-        <GoogleAuthButton
-          disabled={isSubmitting || isGoogleSubmitting}
-          isSubmitting={isGoogleSubmitting}
-          label="Registrarse con Google"
-          onCredential={handleGoogleCredential}
-          providerText="signup_with"
-        />
         <p className="account-form-footnote">
           ¿Ya tienes cuenta? <Link to="/account/login">Ir a iniciar sesión</Link>
         </p>

@@ -50,7 +50,7 @@ export function AdminUsersPage() {
     <>
       <AdminPageHeader
         title="Usuarios"
-        description="Gestiona los perfiles de usuario. Las contraseñas no se solicitan ni se muestran."
+        description="Administra las cuentas, los roles de acceso y su estado."
         action={<Link className="btn btn-brand studio-button" to="/admin/users/new">Crear usuario</Link>}
       />
       <AdminFeedback isLoading={isLoading} error={error} actionError={deleteId ? '' : actionError}>

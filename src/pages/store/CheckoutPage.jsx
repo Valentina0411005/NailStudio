@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { OrderSummary } from '../../components/OrderSummary.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Form } from '../../components/ui/Form.jsx'
@@ -8,6 +8,8 @@ import { useCart } from '../../hooks/useCart.js'
 import { reservationRepository } from '../../services/reservationRepository.js'
 import { authRepository } from '../../services/authRepository.js'
 import { apiConfig } from '../../services/apiConfig.js'
+import { promotionRepository } from '../../services/promotionRepository.js'
+import { serviceRepository } from '../../services/serviceRepository.js'
 import { validateCheckout } from '../../utils/customerValidation.js'
 import { EmptyState } from '../../components/EmptyState.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
@@ -32,14 +34,19 @@ const initialValues = {
   phone: '',
   date: '',
   time: '',
-  paymentMethod: apiConfig.dataSource === 'rest' ? 'flow' : 'demo',
+  paymentMethod: 'flow',
 }
 
 export function CheckoutPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const promotionId = searchParams.get('promotionId') || ''
+  const promotionServiceId = searchParams.get('serviceId') || ''
+  const flowEnabled = apiConfig.dataSource === 'rest'
   const {
-    items, subtotal, discount, total, clearCart, isCartReady, persistenceError,
+    items, addItem, subtotal, discount, clearCart, isCartReady, persistenceError,
   } = useCart()
+  const [offerState, setOfferState] = useState({ key: '', promotion: null, service: null, error: null })
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -51,6 +58,11 @@ export function CheckoutPage() {
   })
   const editedFieldsRef = useRef(new Set())
   const availabilityRequestRef = useRef(0)
+  const offerRequestKey = promotionId && promotionServiceId
+    ? `${promotionId}|${promotionServiceId}`
+    : ''
+  const processedOfferKeyRef = useRef('')
+  const addItemRef = useRef(addItem)
   const serviceIdsKey = items.map(({ id }) => String(id)).join(',')
   const availabilityKey = values.date && items.length
     ? `${values.date}|${serviceIdsKey}`
@@ -65,6 +77,50 @@ export function CheckoutPage() {
     loading: Boolean(availabilityKey && !hasCurrentAvailability),
     error: hasCurrentAvailability ? availabilityResult.error : null,
   }
+  const selectedOffer = offerRequestKey && offerState.key === offerRequestKey ? offerState : null
+  const offerError = selectedOffer?.error
+  const selectedDiscountPercent = selectedOffer?.promotion?.serviceDiscounts?.[promotionServiceId] || 0
+  const hasOfferServiceInCart = items.some((item) => item.id === promotionServiceId)
+  const offerDiscount = selectedOffer?.service && hasOfferServiceInCart
+    ? Math.round(selectedOffer.service.price * selectedDiscountPercent / 100)
+    : 0
+  const checkoutDiscount = discount + offerDiscount
+  const checkoutTotal = subtotal - checkoutDiscount
+
+  useEffect(() => {
+    addItemRef.current = addItem
+  }, [addItem])
+
+  useEffect(() => {
+    if (!offerRequestKey) {
+      processedOfferKeyRef.current = ''
+      return
+    }
+    if (!isCartReady || processedOfferKeyRef.current === offerRequestKey) return
+
+    processedOfferKeyRef.current = offerRequestKey
+    let active = true
+    Promise.all([
+      promotionRepository.getById(promotionId),
+      serviceRepository.getById(promotionServiceId),
+    ]).then(([promotion, service]) => {
+      if (!promotion || !service || !promotion.serviceDiscounts?.[service.id]) {
+        throw new Error('Esta oferta ya no está disponible para el servicio seleccionado.')
+      }
+      if (service.status === 'Inactivo') {
+        throw new Error('El servicio seleccionado ya no está disponible.')
+      }
+      if (!active) return
+      setOfferState({ key: offerRequestKey, promotion, service, error: null })
+      if (!items.some((item) => item.id === service.id)) addItemRef.current(service)
+    }).catch((error) => {
+      if (active) setOfferState({ key: offerRequestKey, promotion: null, service: null, error })
+    })
+
+    return () => {
+      active = false
+    }
+  }, [isCartReady, items, offerRequestKey, promotionId, promotionServiceId])
 
   useEffect(() => {
     const requestId = ++availabilityRequestRef.current
@@ -143,6 +199,14 @@ export function CheckoutPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (!flowEnabled) {
+      navigate('/checkout/failure', {
+        state: { message: 'Configura la conexión REST con el backend para pagar en línea.' },
+      })
+      return
+    }
+    if (offerRequestKey && (!selectedOffer?.service || !hasOfferServiceInCart)) return
+
     const nextErrors = validateCheckout(values)
     if (availabilityState.loading) {
       nextErrors.time = 'Espera a que se carguen los horarios disponibles.'
@@ -170,16 +234,18 @@ export function CheckoutPage() {
           time: values.time,
         },
         items,
+        promotionId: selectedOffer?.promotion?.id,
+        promotionServiceId: selectedOffer?.service?.id,
         subtotal,
-        discount,
-        total,
+        discount: checkoutDiscount,
+        total: checkoutTotal,
         paymentMethod: values.paymentMethod,
       })
       if (reservation.checkoutUrl) {
         window.location.assign(reservation.checkoutUrl)
         return
       }
-      if (apiConfig.dataSource === 'rest' && reservation.paymentStatus !== 'Pagado') {
+      if (reservation.paymentStatus !== 'Pagado') {
         throw new Error('El servidor no confirmó el pago. No se registró la reserva.')
       }
       const cartCleared = await clearCart()
@@ -203,6 +269,12 @@ export function CheckoutPage() {
         description="Indica tus datos de contacto y selecciona la fecha y hora para tu cita."
         parentItems={[{ label: 'Reservas', to: '/cart' }]}
       />
+      {offerError && <Alert variant="danger">{offerError.message}</Alert>}
+      {selectedOffer?.service && (
+        <Alert variant="success">
+          Oferta “{selectedOffer.promotion.name}” aplicada: {selectedDiscountPercent}% de descuento en {selectedOffer.service.name}.
+        </Alert>
+      )}
       {sessionState.isAuthenticated && (
         <Alert variant="success">Completamos tus datos desde tu cuenta. Puedes editarlos antes de continuar.</Alert>
       )}
@@ -336,23 +408,25 @@ export function CheckoutPage() {
                 </fieldset>
 
                 <fieldset className="checkout-fieldset">
-                  {apiConfig.dataSource === 'rest' ? (
-                    <>
-                      <legend>Pago en línea</legend>
-                      <p>El pago total se procesa en Flow. La hora solicitada queda pendiente de confirmación del estudio.</p>
-                    </>
-                  ) : (
-                    <>
-                      <legend>Modo de demostración</legend>
-                      <p>Se guardará una solicitud de ejemplo. No se realizará un cobro ni se confirmará el pago o la reserva.</p>
-                    </>
+                  <legend>Pago en línea</legend>
+                  <p>El pago se procesará en Flow. La hora solicitada queda pendiente de confirmación del estudio.</p>
+                  {!flowEnabled && (
+                    <Alert variant="warning">
+                      La pasarela no está conectada. Configura VITE_DATA_SOURCE=rest y la URL del backend para continuar.
+                    </Alert>
                   )}
                 </fieldset>
 
-                <button className="btn btn-brand studio-button" disabled={isSubmitting} type="submit">
+                <button
+                  className="btn btn-brand studio-button"
+                  disabled={isSubmitting || !flowEnabled || Boolean(
+                    offerRequestKey && (!selectedOffer?.service || !hasOfferServiceInCart),
+                  )}
+                  type="submit"
+                >
                   {isSubmitting
-                    ? (apiConfig.dataSource === 'rest' ? 'Conectando con Flow...' : 'Guardando solicitud...')
-                    : (apiConfig.dataSource === 'rest' ? 'Continuar a Flow' : 'Crear solicitud de demostración')}
+                    ? 'Conectando con Flow...'
+                    : 'Continuar a Flow'}
                 </button>
               </Form>
             </section>
@@ -364,11 +438,11 @@ export function CheckoutPage() {
           </div>
           <aside className="col-lg-5">
             <OrderSummary
-              discount={discount}
+              discount={checkoutDiscount}
               items={items}
               subtotal={subtotal}
               title="Resumen"
-              total={total}
+              total={checkoutTotal}
             />
             <p className="checkout-duration-note">
               Duración estimada: {items.reduce((sum, item) => sum + item.durationMinutes, 0)} minutos.

@@ -3,6 +3,7 @@ import {
   validateCheckout,
   validateLogin,
   validatePasswordRecovery,
+  validatePasswordReset,
   validateRegistration,
 } from '../../src/utils/customerValidation.js'
 
@@ -68,6 +69,14 @@ describe('customer form validation', () => {
     expect(validatePasswordRecovery({ email: '' })).toEqual({
       email: 'Ingresa tu correo electrónico.',
     })
+  })
+
+  it('validates reset password length and confirmation', () => {
+    expect(validatePasswordReset({ password: 'abc', confirmPassword: 'different' })).toEqual({
+      password: 'La contraseña debe tener entre 4 y 10 caracteres.',
+      confirmPassword: 'Las contraseñas no coinciden.',
+    })
+    expect(validatePasswordReset({ password: 'newpass', confirmPassword: 'newpass' })).toEqual({})
   })
 
   it('validates all required contact message fields and email format', () => {

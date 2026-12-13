@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
+import { authRepository } from '../services/authRepository.js'
 import { Button } from './ui/Button.jsx'
 import { Modal } from './ui/Modal.jsx'
 import { formatCurrency } from '../utils/formatCurrency.js'
@@ -18,9 +19,36 @@ const navigationItems = [
 export function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDialog, setActiveDialog] = useState(null)
+  const [session, setSession] = useState({ user: null, isLoading: true, error: null })
+  const sessionRequestRef = useRef(0)
   const { items, removeItem, subtotal, discount, total } = useCart()
   const cartCount = items.length
   const closeDialog = () => setActiveDialog(null)
+
+  useEffect(() => {
+    let active = true
+    const refreshSession = () => {
+      const requestId = ++sessionRequestRef.current
+      authRepository.getSession()
+        .then((user) => {
+          if (active && requestId === sessionRequestRef.current) {
+            setSession({ user, isLoading: false, error: null })
+          }
+        })
+        .catch((error) => {
+          if (active && requestId === sessionRequestRef.current) {
+            setSession({ user: null, isLoading: false, error })
+          }
+        })
+    }
+
+    refreshSession()
+    window.addEventListener('nailstudio:session-change', refreshSession)
+    return () => {
+      active = false
+      window.removeEventListener('nailstudio:session-change', refreshSession)
+    }
+  }, [])
 
   const renderNavigationItems = () =>
     navigationItems.map((item) => (
@@ -34,15 +62,29 @@ export function StoreHeader() {
       </Link>
     ))
 
+  const user = session.user
+  const accountLabel = user?.fullName || user?.name || user?.email || 'Mi cuenta'
+  const accountPath = user?.role === 'administrator' || user?.role === 'seller'
+    ? '/admin'
+    : '/account/profile'
+
   const renderActions = () => (
     <div className="store-header-actions">
-      <Link
-        className="btn btn-outline-brand studio-button header-login-button"
-        onClick={() => setMenuOpen(false)}
-        to="/account/login"
-      >
-        Iniciar sesión
-      </Link>
+      {session.error && (
+        <span className="header-session-error" role="status">
+          No se pudo verificar la sesión.
+        </span>
+      )}
+      {!session.isLoading && (
+        <Link
+          aria-label={user ? `Cuenta de ${accountLabel}` : 'Iniciar sesión'}
+          className="btn btn-outline-brand studio-button header-login-button"
+          onClick={() => setMenuOpen(false)}
+          to={user ? accountPath : '/account/login'}
+        >
+          {user ? accountLabel : 'Iniciar sesión'}
+        </Link>
+      )}
       <Button
         className="header-cart-button"
         variant="soft-brand"

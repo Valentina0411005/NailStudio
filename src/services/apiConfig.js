@@ -17,7 +17,6 @@ export function createApiConfig(environment = {}) {
     dataSource,
     baseUrl,
     restModules: restModules.length ? Object.freeze(restModules) : null,
-    googleClientId: (environment.VITE_GOOGLE_CLIENT_ID || '').trim(),
     timeoutMs: 10000,
     withCredentials: environment.VITE_API_WITH_CREDENTIALS !== 'false',
   })

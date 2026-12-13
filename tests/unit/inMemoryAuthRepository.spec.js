@@ -11,6 +11,8 @@ describe('createInMemoryAuthRepository', () => {
 
   it('registers an account without exposing its password and supports login/logout', async () => {
     const repository = createInMemoryAuthRepository()
+    const sessionChange = jasmine.createSpy('sessionChange')
+    window.addEventListener('nailstudio:session-change', sessionChange)
     const account = await repository.register(registration)
 
     expect(account.email).toBe('cliente@gmail.com')
@@ -18,10 +20,13 @@ describe('createInMemoryAuthRepository', () => {
     expect(await repository.getSession()).toBeNull()
     expect(await repository.login({ email: 'cliente@gmail.com', password: 'demo-password' }))
       .toEqual(jasmine.objectContaining({ email: 'cliente@gmail.com', role: 'customer' }))
+    expect(sessionChange).toHaveBeenCalledTimes(1)
     expect((await repository.getSession()).password).toBeUndefined()
 
     await repository.logout()
+    expect(sessionChange).toHaveBeenCalledTimes(2)
     expect(await repository.getSession()).toBeNull()
+    window.removeEventListener('nailstudio:session-change', sessionChange)
   })
 
   it('rejects duplicate accounts and incorrect credentials', async () => {
@@ -32,14 +37,6 @@ describe('createInMemoryAuthRepository', () => {
       .toBeRejectedWithError(/Ya existe una cuenta con ese correo/)
     await expectAsync(repository.login({ email: registration.email, password: 'wrong-password' }))
       .toBeRejectedWithError(/Correo o contraseña incorrectos/)
-  })
-
-  it('does not create a Google session before backend authentication is configured', async () => {
-    const repository = createInMemoryAuthRepository()
-
-    await expectAsync(repository.continueWithGoogle({ credential: 'google-id-token' }))
-      .toBeRejectedWithError(/requiere el contrato del backend/)
-    expect(await repository.getSession()).toBeNull()
   })
 
   it('keeps accounts only inside the repository instance', async () => {

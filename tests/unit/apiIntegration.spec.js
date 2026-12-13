@@ -17,11 +17,9 @@ describe('REST integration preparation', () => {
     expect(createApiConfig({
       VITE_DATA_SOURCE: 'rest',
       VITE_API_BASE_URL: 'https://api.example.test',
-      VITE_GOOGLE_CLIENT_ID: 'web-client-id.apps.googleusercontent.com',
     })).toEqual(jasmine.objectContaining({
       dataSource: 'rest',
       baseUrl: 'https://api.example.test',
-      googleClientId: 'web-client-id.apps.googleusercontent.com',
       withCredentials: true,
     }))
   })
@@ -119,6 +117,31 @@ describe('REST integration preparation', () => {
     })
   })
 
+  it('maps password recovery requests to the REST endpoints', () => {
+    expect(apiContracts.authentication.requestPasswordReset.buildRequest({ email: ' cliente@gmail.com ' }))
+      .toEqual({
+        method: 'post',
+        url: '/api/v1/clientes/password-recovery',
+        data: { email: 'cliente@gmail.com' },
+      })
+    expect(apiContracts.authentication.resetPassword.buildRequest({
+      token: 'reset-token',
+      password: 'newpass',
+    })).toEqual({
+      method: 'post',
+      url: '/api/v1/clientes/password-reset',
+      data: { token: 'reset-token', password: 'newpass' },
+    })
+  })
+
+  it('loads customer reservations through the authenticated personal endpoint', () => {
+    expect(apiContracts.reservations.getByCustomerEmail.buildRequest('customer@example.com'))
+      .toEqual({
+        method: 'get',
+        url: '/api/v1/reservations/mine',
+      })
+  })
+
   it('maps account-cart operations to the authenticated REST API', async () => {
     expect(apiContracts.cart.get.buildRequest()).toEqual({
       method: 'get',
@@ -145,6 +168,73 @@ describe('REST integration preparation', () => {
       method: 'get',
       url: '/api/v1/reservations/availability',
       params: { date: '2026-12-20', serviceIds: 'manicure-tradicional,pedicure-spa' },
+    })
+  })
+
+  it('sends the selected offer only with its chosen service during checkout', () => {
+    const request = apiContracts.reservations.createDemo.buildRequest({
+      customer: { firstName: 'Ana' },
+      appointment: { date: '2026-12-20', time: '10:00' },
+      items: [{ id: 'manicure-rusa' }, { id: 'nail-art' }],
+      promotionId: 'momento-manicure',
+      promotionServiceId: 'manicure-rusa',
+    })
+
+    expect(request.data.items).toEqual([
+      { id: 'manicure-rusa', promotionId: 'momento-manicure' },
+      { id: 'nail-art' },
+    ])
+  })
+
+  it('maps admin user management to secured account contracts and role DTOs', () => {
+    expect(apiContracts.users.create.buildRequest({
+      name: 'Vendedora NailStudio',
+      email: 'ventas@example.com',
+      phone: '+56 9 1234 5678',
+      role: 'seller',
+      status: 'Activo',
+      password: 'securepass123',
+    })).toEqual({
+      method: 'post',
+      url: '/api/v1/admin/users',
+      data: {
+        name: 'Vendedora NailStudio',
+        email: 'ventas@example.com',
+        phone: '+56 9 1234 5678',
+        role: 'VENDEDOR',
+        status: 'Activo',
+        password: 'securepass123',
+      },
+    })
+    expect(apiContracts.users.getAll.mapResponse([{
+      id: 8,
+      name: 'Vendedora NailStudio',
+      role: 'VENDEDOR',
+      status: 'Activo',
+    }])).toEqual([jasmine.objectContaining({ id: '8', role: 'seller' })])
+  })
+
+  it('maps stored reservations to admin operations and sends status changes', () => {
+    const appointment = {
+      id: 'reservation-1',
+      status: 'Pendiente de confirmación',
+      paymentStatus: 'Pagado',
+      createdAt: '2026-12-12T10:00:00',
+      customer: { firstName: 'Ana', lastName: 'Pérez', email: 'ana@gmail.com', phone: '+56 9 1234 5678' },
+      appointment: { date: '2026-12-20', time: '11:30' },
+      items: [{ id: 'manicure', name: 'Manicure', price: 18000, durationMinutes: 45 }],
+      total: 18000,
+    }
+    expect(apiContracts.operations.getAll.mapResponse([appointment])[0]).toEqual(jasmine.objectContaining({
+      id: 'reservation-1',
+      customer: jasmine.objectContaining({ name: 'Ana Pérez' }),
+      services: [{ id: 'manicure', name: 'Manicure', price: 18000, durationMinutes: 45 }],
+      paymentStatus: 'Pagado',
+    }))
+    expect(apiContracts.operations.updateStatus.buildRequest('reservation-1', 'Confirmada')).toEqual({
+      method: 'put',
+      url: '/api/v1/reservations/reservation-1/status',
+      data: { status: 'Confirmada' },
     })
   })
 
@@ -186,20 +276,6 @@ describe('REST integration preparation', () => {
     await expectAsync(repository.getAvailability()).toBeRejectedWithError(/Contrato REST pendiente/)
     expect(client.request).not.toHaveBeenCalled()
     expect(await repository.update()).toBeNull()
-  })
-
-  it('does not send Google credentials until the authentication contract is agreed', async () => {
-    const client = { request: jasmine.createSpy('request') }
-    const repository = createRestServiceRepository({
-      moduleName: 'authentication',
-      operations: ['continueWithGoogle'],
-      contracts: {},
-      client,
-    })
-
-    await expectAsync(repository.continueWithGoogle({ credential: 'google-id-token' }))
-      .toBeRejectedWithError(/authentication\.continueWithGoogle/)
-    expect(client.request).not.toHaveBeenCalled()
   })
 
   it('allows an agreed response DTO to be mapped to the existing repository shape', async () => {

@@ -40,6 +40,7 @@ describe('administrative form validation', () => {
       email: 'demo@example.com',
       phone: '+56 9 1234 5678',
       role: 'customer',
+      password: 'securepass123',
     }
 
     expect(validateAdminUserForm(values)).toBe('')
@@ -49,6 +50,8 @@ describe('administrative form validation', () => {
       .toBe('Ingresa un teléfono válido con 8 a 15 dígitos.')
     expect(validateAdminUserForm({ ...values, role: 'owner' }))
       .toBe('Selecciona un rol válido.')
+    expect(validateAdminUserForm({ ...values, password: '' })).toContain('contraseña')
+    expect(validateAdminUserForm({ ...values, password: '' }, true)).toBe('')
   })
 
   it('validates promotional prices and calendar dates', () => {
@@ -60,6 +63,7 @@ describe('administrative form validation', () => {
       promotionalPrice: '15000',
       startDate: '2026-12-05',
       endDate: '2026-12-31',
+      serviceDiscounts: { 'manicure-tradicional': 5 },
     }
 
     expect(validatePromotionForm(values)).toBe('')

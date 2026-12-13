@@ -32,7 +32,8 @@ export function validateCategoryForm(values) {
   return ''
 }
 
-export function validateAdminUserForm(values) {
+export function validateAdminUserForm(values, isEditing = false) {
+  const password = values.password || ''
   if (!values.name.trim() || !values.email.trim() || !values.phone.trim()) {
     return 'Completa el nombre, el correo electrónico y el teléfono.'
   }
@@ -46,6 +47,9 @@ export function validateAdminUserForm(values) {
   }
   if (!['administrator', 'seller', 'customer'].includes(values.role)) {
     return 'Selecciona un rol válido.'
+  }
+  if ((!isEditing || password) && (password.length < 8 || password.length > 72)) {
+    return 'La contraseña debe tener entre 8 y 72 caracteres.'
   }
   return ''
 }
@@ -74,6 +78,13 @@ export function validatePromotionForm(values) {
   }
   if (values.startDate > values.endDate) {
     return 'La fecha de término no puede ser anterior a la fecha de inicio.'
+  }
+  const serviceDiscounts = values.serviceDiscounts || {}
+  if (!Object.keys(serviceDiscounts).length) {
+    return 'Asocia al menos un servicio a la promoción.'
+  }
+  if (Object.values(serviceDiscounts).some((discount) => ![5, 15, 20].includes(Number(discount)))) {
+    return 'Los descuentos por servicio deben ser 5%, 15% o 20%.'
   }
   return ''
 }

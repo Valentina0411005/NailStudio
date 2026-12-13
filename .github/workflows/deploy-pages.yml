@@ -39,7 +39,10 @@ jobs:
         run: npm run build
         env:
           VITE_BASE_PATH: /NailStudio/
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_DATA_SOURCE: rest
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_API_WITH_CREDENTIALS: 'true'
+          VITE_REST_MODULES: services,categories,promotions,reservations,authentication,cart,contact,users,operations
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

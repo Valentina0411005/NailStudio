@@ -6,17 +6,20 @@ import { ServiceCard } from '../../components/ServiceCard.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { categoryRepository } from '../../services/categoryRepository.js'
+import { promotionRepository } from '../../services/promotionRepository.js'
 import { serviceRepository } from '../../services/serviceRepository.js'
+import { findActivePromotionForService } from '../../utils/servicePromotions.js'
 
 export function ServiceCatalogPage() {
   const [searchParams] = useSearchParams()
   const categoryId = searchParams.get('category')
   const loadCatalog = useCallback(async () => {
-    const [services, categories] = await Promise.all([
+    const [services, categories, promotions] = await Promise.all([
       serviceRepository.getAll(),
       categoryRepository.getAll(),
+      promotionRepository.getAll(),
     ])
-    return { services, categories }
+    return { services, categories, promotions }
   }, [])
   const { data, isLoading, error } = useAsyncData(loadCatalog)
   const selectedCategory = data?.categories.find((category) => category.id === categoryId)
@@ -68,7 +71,10 @@ export function ServiceCatalogPage() {
         <div className="row g-4">
           {visibleServices.map((service) => (
             <div className="col-md-6 col-xl-4" key={service.id}>
-              <ServiceCard service={service} />
+              <ServiceCard
+                promotion={findActivePromotionForService(data.promotions, service.id)}
+                service={service}
+              />
             </div>
           ))}
         </div>

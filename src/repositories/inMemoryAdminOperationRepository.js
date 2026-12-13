@@ -42,5 +42,16 @@ export function createInMemoryAdminOperationRepository(initialOperations = []) {
       const operation = (await getAll()).find((item) => item.id === id)
       return operation || null
     },
+    async updateStatus(id, status) {
+      const demoOperation = operations.find((item) => item.id === id)
+      if (demoOperation) {
+        demoOperation.status = status
+        return cloneOperation(demoOperation)
+      }
+      const reservation = await reservationRepository.getById(id)
+      if (!reservation) return null
+      const updated = await reservationRepository.updateStatus(id, status)
+      return updated ? fromCustomerReservation(updated) : null
+    },
   }
 }

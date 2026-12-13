@@ -70,8 +70,8 @@ export function AdminHomePage() {
   const todaysOperations = operations.filter((operation) => operation.date === getLocalDate())
   const pendingCount = operations.filter((operation) => operation.status.toLowerCase().includes('pendient')).length
   const confirmedCount = operations.filter((operation) => operation.status.toLowerCase().includes('confirm')).length
-  const demoSales = operations
-    .filter((operation) => operation.status === 'Finalizada')
+  const paidTotal = operations
+    .filter((operation) => operation.paymentStatus === 'Pagado')
     .reduce((sum, operation) => sum + operation.total, 0)
   const serviceCounts = operations.reduce((counts, operation) => {
     operation.services.forEach((service) => {
@@ -96,7 +96,7 @@ export function AdminHomePage() {
           <article className="admin-metric-card"><span>Reservas de hoy</span><strong>{todaysOperations.length}</strong><small>Registros</small></article>
           <article className="admin-metric-card"><span>Pendientes</span><strong>{pendingCount}</strong></article>
           <article className="admin-metric-card"><span>Confirmadas</span><strong>{confirmedCount}</strong></article>
-          <article className="admin-metric-card"><span>Ventas</span><strong>{formatAdminCurrency(demoSales)}</strong></article>
+          <article className="admin-metric-card"><span>Pagos recibidos</span><strong>{formatAdminCurrency(paidTotal)}</strong></article>
         </section>
         <div className="admin-dashboard-grid">
           <section className="admin-panel-card">

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { LoadingState } from '../components/LoadingState.jsx'
+import { Alert } from '../components/ui/Alert.jsx'
 import { ADMIN_ROLES } from '../contexts/adminRoles.js'
 import { useAdminRole } from '../hooks/useAdminRole.js'
 
@@ -29,6 +31,15 @@ function canAccessPath(pathname, role) {
 }
 
 function AccessRestrictedMessage({ role }) {
+  if (!role) {
+    return (
+      <section className="admin-restricted-panel">
+        <h1>Inicia sesión para continuar</h1>
+        <p>El acceso al panel depende del rol asignado a tu cuenta por NailStudio.</p>
+        <Link className="btn btn-brand studio-button" to="/account/login">Iniciar sesión</Link>
+      </section>
+    )
+  }
   const isCustomer = role === ADMIN_ROLES.customer
   return (
     <section className="admin-restricted-panel">
@@ -53,17 +64,23 @@ function AccessRestrictedMessage({ role }) {
 }
 
 export function AdminLayout() {
-  const { role, setRole } = useAdminRole()
+  const { role, user, isLoading, error: sessionError, logout } = useAdminRole()
   const location = useLocation()
   const navigate = useNavigate()
   const [navigationOpen, setNavigationOpen] = useState(false)
-  const allowed = canAccessPath(location.pathname, role)
+  const [logoutError, setLogoutError] = useState('')
+  const allowed = Boolean(role && canAccessPath(location.pathname, role))
   const visibleItems = navigationItems.filter((item) => item.roles.includes(role))
 
-  function closeDemoSession() {
-    setRole(ADMIN_ROLES.customer)
-    setNavigationOpen(false)
-    navigate('/account/profile')
+  async function closeSession() {
+    setLogoutError('')
+    try {
+      await logout()
+      setNavigationOpen(false)
+      navigate('/account/login')
+    } catch (error) {
+      setLogoutError(error.message)
+    }
   }
 
   return (
@@ -74,26 +91,11 @@ export function AdminLayout() {
           <span className="brand-wordmark">NailStudio</span>
         </Link>
         <div className="admin-header-actions">
-          <label className="admin-role-switcher">
-            <span>Rol</span>
-            <select
-              aria-label="Cambiar rol"
-              value={role}
-              onChange={(event) => {
-                setRole(event.target.value)
-                setNavigationOpen(false)
-              }}
-            >
-              <option value={ADMIN_ROLES.administrator}>Administrador</option>
-              <option value={ADMIN_ROLES.seller}>Vendedor</option>
-              <option value={ADMIN_ROLES.customer}>Cliente</option>
-            </select>
-          </label>
-          <span className="admin-profile-name">{roleLabels[role]}</span>
+          <span className="admin-profile-name">
+            {user?.fullName || user?.name || ''}{role ? ` · ${roleLabels[role]}` : ''}
+          </span>
           <Link className="admin-store-link" to="/">Volver a la tienda</Link>
-          <button className="admin-logout-button" type="button" onClick={closeDemoSession}>
-            Cerrar sesión
-          </button>
+          {role && <button className="admin-logout-button" type="button" onClick={closeSession}>Cerrar sesión</button>}
           <button
             className="admin-nav-toggle"
             type="button"
@@ -134,7 +136,11 @@ export function AdminLayout() {
           </nav>
         </aside>
         <main className="admin-main">
-          {allowed ? <Outlet /> : <AccessRestrictedMessage role={role} />}
+          {sessionError && (
+            <Alert variant="danger">No se pudo verificar tu sesión: {sessionError.message}</Alert>
+          )}
+          {logoutError && <Alert variant="danger">No se pudo cerrar la sesión: {logoutError}</Alert>}
+          {isLoading ? <LoadingState /> : allowed ? <Outlet /> : <AccessRestrictedMessage role={role} />}
         </main>
       </div>
       <footer className="admin-footer">

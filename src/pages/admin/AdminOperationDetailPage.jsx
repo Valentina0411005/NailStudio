@@ -1,16 +1,37 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AdminFeedback } from '../../components/admin/AdminFeedback.jsx'
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.jsx'
+import { Alert } from '../../components/ui/Alert.jsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
+import { ADMIN_ROLES } from '../../contexts/adminRoles.js'
+import { useAdminRole } from '../../hooks/useAdminRole.js'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { adminOperationRepository } from '../../services/adminOperationRepository.js'
 import { formatAdminCurrency, formatAdminDate, getAdminStatusVariant } from '../../utils/adminFormatters.js'
 
 export function AdminOperationDetailPage() {
   const { operationId } = useParams()
+  const { role } = useAdminRole()
+  const [actionError, setActionError] = useState('')
+  const [isUpdating, setIsUpdating] = useState(false)
   const loadOperation = useCallback(() => adminOperationRepository.getById(operationId), [operationId])
-  const { data: operation, isLoading, error } = useAsyncData(loadOperation)
+  const { data: operation, isLoading, error, reload } = useAsyncData(loadOperation)
+
+  async function updateStatus(event) {
+    const status = event.target.value
+    setActionError('')
+    setIsUpdating(true)
+    try {
+      await adminOperationRepository.updateStatus(operationId, status)
+      reload()
+    } catch (requestError) {
+      setActionError(requestError.message)
+      event.target.value = operation.status
+    } finally {
+      setIsUpdating(false)
+    }
+  }
 
   return (
     <>
@@ -20,6 +41,7 @@ export function AdminOperationDetailPage() {
           <p className="admin-empty-message">No se encontró la operación solicitada.</p>
         ) : (
           <section className="admin-detail-card">
+            {actionError && <Alert variant="danger">{actionError}</Alert>}
             <div className="admin-detail-content">
               <div className="admin-detail-title-row">
                 <div>
@@ -35,6 +57,23 @@ export function AdminOperationDetailPage() {
                 <div><dt>Hora</dt><dd>{operation.time}</dd></div>
                 <div><dt>Estado del pago</dt><dd>{operation.paymentStatus}</dd></div>
               </dl>
+              {role === ADMIN_ROLES.administrator && (
+                <div className="studio-form-field">
+                  <label className="form-label" htmlFor="operation-status">Gestionar estado de la reserva</label>
+                  <select
+                    className="form-select"
+                    id="operation-status"
+                    value={operation.status}
+                    onChange={updateStatus}
+                    disabled={isUpdating}
+                  >
+                    <option value="Pendiente de confirmación">Pendiente de confirmación</option>
+                    <option value="Confirmada">Confirmada</option>
+                    <option value="Cancelada">Cancelada</option>
+                    <option value="Finalizada">Finalizada</option>
+                  </select>
+                </div>
+              )}
               <div className="admin-operation-services">
                 <h3>Servicios seleccionados</h3>
                 {operation.services.map((service) => (

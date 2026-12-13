@@ -395,6 +395,33 @@
   font-size: 1rem;
 }
 
+.service-product-price {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: end;
+  align-items: center;
+  column-gap: 0.3rem;
+  row-gap: 0.15rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.service-product-price s {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.service-product-price strong {
+  font-size: 0.95rem;
+}
+
+.service-product-price span {
+  color: #806a40;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
 .service-product-actions {
   display: flex;
   align-items: center;
@@ -475,13 +502,6 @@
   padding: 0;
 }
 
-.promotion-image {
-  display: block;
-  width: 100%;
-  height: 14rem;
-  object-fit: cover;
-}
-
 .promotion-content {
   padding: 1.3rem;
 }
@@ -507,32 +527,72 @@
   line-height: 1.65;
 }
 
-.promotion-price-row {
+.promotion-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: stretch;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.promotion-service-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.promotion-service-image {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  background: var(--color-beige);
+  object-fit: cover;
+}
+
+.promotion-service-content {
+  display: flex;
+  height: calc(100% - 10rem);
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+}
+
+.promotion-service-content h4 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.promotion-service-prices {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.7rem;
-  margin-block: 1rem 0.3rem;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin: 0.7rem 0 1rem;
 }
 
-.promotion-price-row strong {
+.promotion-service-prices s {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.promotion-service-prices strong {
   color: var(--color-rose-deep);
-  font-size: 1.2rem;
+  font-size: 1.05rem;
 }
 
-.promotion-original-price {
-  color: #988b89;
-  font-size: 0.85rem;
-  text-decoration: line-through;
-}
-
-.promotion-discount {
+.promotion-service-prices span {
   border-radius: 999px;
   background: #f2ecdf;
-  padding: 0.25rem 0.5rem;
+  padding: 0.2rem 0.45rem;
   color: #806a40;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
+}
+
+.promotion-service-content .studio-button {
+  margin-top: auto;
 }
 
 .promotion-content .promotion-dates {
@@ -588,6 +648,23 @@
 .service-detail-stats strong {
   color: var(--color-rose-deep);
   font-size: 1rem;
+}
+
+.service-detail-price {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+}
+
+.service-detail-price s {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.service-detail-price small {
+  color: #806a40;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .service-detail-copy h2 {

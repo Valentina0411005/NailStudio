@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { EmptyState } from '../../components/EmptyState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { OrderSummary } from '../../components/OrderSummary.jsx'
@@ -7,6 +7,7 @@ import { Alert } from '../../components/ui/Alert.jsx'
 import { useCart } from '../../hooks/useCart.js'
 
 export function CartPage() {
+  const location = useLocation()
   const {
     items,
     subtotal,
@@ -67,7 +68,7 @@ export function CartPage() {
             <div className="cart-next-steps">
               <h2>¿Continuamos?</h2>
               <p>En el siguiente paso podrás indicar tus datos y una preferencia de fecha y hora.</p>
-              <Link className="btn btn-brand studio-button w-100" to="/checkout">
+              <Link className="btn btn-brand studio-button w-100" to={`/checkout${location.search}`}>
                 Continuar con la reserva
               </Link>
               <Link className="cart-secondary-link" to="/services">Seguir explorando servicios</Link>

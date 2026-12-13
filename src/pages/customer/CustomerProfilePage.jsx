@@ -38,7 +38,9 @@ export function CustomerProfilePage() {
             reservations: [],
           }
         : await customerRepository.getDemoProfile()
-      const reservations = await reservationRepository.getByCustomerEmail(currentProfile.email)
+      const reservations = user
+        ? await reservationRepository.getByCustomerEmail(user.email)
+        : []
       if (!active) return
       setProfile(currentProfile)
       setIsAuthenticated(Boolean(user))

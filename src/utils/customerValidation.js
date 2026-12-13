@@ -168,6 +168,21 @@ export function validatePasswordRecovery(values) {
   return errors
 }
 
+export function validatePasswordReset(values) {
+  const errors = {}
+  if (!values.password?.trim()) {
+    errors.password = 'Ingresa una contraseña.'
+  } else if (values.password.length < 4 || values.password.length > 10) {
+    errors.password = 'La contraseña debe tener entre 4 y 10 caracteres.'
+  }
+  if (!values.confirmPassword?.trim()) {
+    errors.confirmPassword = 'Confirma tu contraseña.'
+  } else if (values.password !== values.confirmPassword) {
+    errors.confirmPassword = 'Las contraseñas no coinciden.'
+  }
+  return errors
+}
+
 export function validateCheckout(values) {
   const errors = validateContact(values)
   const today = new Date()

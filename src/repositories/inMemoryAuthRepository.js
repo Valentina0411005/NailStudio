@@ -8,6 +8,12 @@ function publicAccount(account) {
   return user
 }
 
+function notifySessionChange() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('nailstudio:session-change'))
+  }
+}
+
 export function createInMemoryAuthRepository() {
   const accounts = new Map()
   let currentUser = null
@@ -45,16 +51,21 @@ export function createInMemoryAuthRepository() {
       }
 
       currentUser = publicAccount(account)
+      notifySessionChange()
       return { ...currentUser }
-    },
-    async continueWithGoogle() {
-      throw new Error('La autenticación con Google requiere el contrato del backend.')
     },
     async logout() {
       currentUser = null
+      notifySessionChange()
     },
     async getSession() {
       return currentUser ? { ...currentUser } : null
+    },
+    async requestPasswordReset() {
+      throw new Error('La recuperación requiere conectar el backend y configurar el correo de NailStudio.')
+    },
+    async resetPassword() {
+      throw new Error('La recuperación requiere conectar el backend y configurar el correo de NailStudio.')
     },
   }
 }

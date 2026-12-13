@@ -15,6 +15,7 @@ const blankUser = {
   phone: '',
   role: 'customer',
   status: 'Activo',
+  password: '',
 }
 
 export function AdminUserFormPage() {
@@ -38,7 +39,7 @@ export function AdminUserFormPage() {
   async function submitUser(event) {
     event.preventDefault()
     setActionError('')
-    const validationError = validateAdminUserForm(values)
+    const validationError = validateAdminUserForm(values, isEditing)
     if (validationError) {
       setActionError(validationError)
       return
@@ -50,6 +51,7 @@ export function AdminUserFormPage() {
       phone: values.phone.trim(),
       role: values.role,
       status: values.status,
+      password: values.password,
     }
     try {
       if (isEditing) await adminUserRepository.update(userId, userData)
@@ -76,13 +78,24 @@ export function AdminUserFormPage() {
             <FormField id="user-email" name="email" label="Correo electrónico" type="email" value={values.email} onChange={updateField} required />
             <FormField id="user-phone" name="phone" label="Teléfono" type="tel" value={values.phone} onChange={updateField} required />
             <div className="studio-form-field">
-              <label className="form-label" htmlFor="user-role">Rol visual</label>
+              <label className="form-label" htmlFor="user-role">Rol de la cuenta</label>
               <select id="user-role" name="role" className="form-select" value={values.role} onChange={updateField}>
                 <option value="administrator">Administrador</option>
                 <option value="seller">Vendedor</option>
                 <option value="customer">Cliente</option>
               </select>
             </div>
+            <FormField
+              autoComplete="new-password"
+              id="user-password"
+              name="password"
+              label={isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña inicial'}
+              type="password"
+              value={values.password || ''}
+              onChange={updateField}
+              required={!isEditing}
+              helpText={isEditing ? 'Déjala vacía para conservar la contraseña actual.' : 'Debe tener entre 8 y 72 caracteres.'}
+            />
             {isEditing && (
               <div className="studio-form-field">
                 <label className="form-label" htmlFor="user-status">Estado</label>

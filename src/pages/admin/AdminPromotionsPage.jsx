@@ -8,7 +8,7 @@ import { Modal } from '../../components/ui/Modal.jsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { promotionRepository } from '../../services/promotionRepository.js'
-import { formatAdminCurrency, formatAdminDate, getAdminStatusVariant } from '../../utils/adminFormatters.js'
+import { formatAdminDate, getAdminStatusVariant } from '../../utils/adminFormatters.js'
 
 export function AdminPromotionsPage() {
   const [actionError, setActionError] = useState('')
@@ -43,7 +43,7 @@ export function AdminPromotionsPage() {
     <>
       <AdminPageHeader
         title="Promociones"
-        description="Gestiona precios y fechas promocionales."
+        description="Gestiona servicios asociados, descuentos y vigencias."
         action={<Link className="btn btn-brand studio-button" to="/admin/promotions/new">Crear promoción</Link>}
       />
       <AdminFeedback isLoading={isLoading} error={error} actionError={deleteId ? '' : actionError}>
@@ -55,7 +55,7 @@ export function AdminPromotionsPage() {
               <thead>
                 <tr>
                   <th scope="col">Promoción</th>
-                  <th scope="col">Precios</th>
+                  <th scope="col">Servicios y descuentos</th>
                   <th scope="col">Vigencia</th>
                   <th scope="col">Estado</th>
                   <th scope="col"><span className="visually-hidden">Acciones</span></th>
@@ -69,9 +69,14 @@ export function AdminPromotionsPage() {
                       <span className="admin-table-secondary">{promotion.description}</span>
                     </td>
                     <td>
-                      <span className="admin-price-current">{formatAdminCurrency(promotion.promotionalPrice)}</span>
+                      <span className="admin-price-current">
+                        {Object.keys(promotion.serviceDiscounts || {}).length} servicios
+                      </span>
                       <span className="admin-table-secondary">
-                        <s>{formatAdminCurrency(promotion.originalPrice)}</s> · {promotion.discountPercent}%
+                        {[...new Set(Object.values(promotion.serviceDiscounts || {}).map(Number))]
+                          .sort((left, right) => left - right)
+                          .map((discount) => `${discount}%`)
+                          .join(', ') || 'Sin servicios asociados'}
                       </span>
                     </td>
                     <td>{formatAdminDate(promotion.startDate)} – {formatAdminDate(promotion.endDate)}</td>

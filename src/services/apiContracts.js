@@ -46,6 +46,56 @@ function serviceList(items) {
   return Array.isArray(items) ? items.map(serviceImage) : items
 }
 
+function adminRole(role) {
+  return ({ ADMIN: 'administrator', VENDEDOR: 'seller', CLIENTE: 'customer' })[role] || 'customer'
+}
+
+function adminUser(data) {
+  return {
+    ...data,
+    id: String(data.id),
+    role: adminRole(data.role),
+  }
+}
+
+function adminUserList(data) {
+  return Array.isArray(data) ? data.map(adminUser) : data
+}
+
+function operation(data) {
+  return {
+    id: data.id,
+    customer: {
+      name: `${data.customer.firstName} ${data.customer.lastName}`.trim(),
+      email: data.customer.email,
+      phone: data.customer.phone,
+    },
+    services: data.items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      durationMinutes: item.durationMinutes,
+    })),
+    date: data.appointment.date,
+    time: data.appointment.time,
+    status: data.status === 'Pendiente' ? 'Pendiente de confirmación' : data.status,
+    paymentStatus: data.paymentStatus,
+    total: data.total,
+    createdAt: data.createdAt,
+  }
+}
+
+function operations(data) {
+  return Array.isArray(data) ? data.map(operation) : data
+}
+
+function backendUser(data) {
+  return {
+    ...data,
+    role: ({ administrator: 'ADMIN', seller: 'VENDEDOR', customer: 'CLIENTE' })[data.role] || 'CLIENTE',
+  }
+}
+
 export const apiContracts = Object.freeze({
   services: {
     getAll: { buildRequest: (options = {}) => ({ method: 'get', url: `${api}/services`, params: options }), mapResponse: serviceList },
@@ -84,14 +134,6 @@ export const apiContracts = Object.freeze({
       }),
       mapResponse: (data, response) => publicUser(data, response, true),
     },
-    continueWithGoogle: {
-      buildRequest: (credentialResponse) => ({
-        method: 'post',
-        url: `${api}/clientes/login/google`,
-        data: { credential: credentialResponse?.credential },
-      }),
-      mapResponse: (data, response) => publicUser(data, response, true),
-    },
     logout: {
       buildRequest: () => ({ method: 'post', url: `${api}/clientes/logout` }),
       mapResponse: () => {
@@ -103,6 +145,20 @@ export const apiContracts = Object.freeze({
     getSession: {
       buildRequest: () => ({ method: 'get', url: `${api}/clientes/session` }),
       mapResponse: (data, response) => data ? publicUser(data, response) : null,
+    },
+    requestPasswordReset: {
+      buildRequest: ({ email }) => ({
+        method: 'post',
+        url: `${api}/clientes/password-recovery`,
+        data: { email: email.trim() },
+      }),
+    },
+    resetPassword: {
+      buildRequest: ({ token, password }) => ({
+        method: 'post',
+        url: `${api}/clientes/password-reset`,
+        data: { token, password },
+      }),
     },
   },
   cart: {
@@ -139,8 +195,8 @@ export const apiContracts = Object.freeze({
     },
   },
   promotions: {
-    getAll: { buildRequest: (options = {}) => ({ method: 'get', url: `${api}/promotions`, params: options }) },
-    getById: { buildRequest: (id, options = {}) => ({ method: 'get', url: `${api}/promotions/${encodeURIComponent(id)}`, params: options }) },
+    getAll: { buildRequest: (options = {}) => ({ method: 'get', url: `${api}/promotions`, params: options }), mapResponse: serviceList },
+    getById: { buildRequest: (id, options = {}) => ({ method: 'get', url: `${api}/promotions/${encodeURIComponent(id)}`, params: options }), mapResponse: serviceImage },
     create: { buildRequest: (data) => ({ method: 'post', url: `${api}/promotions`, data }) },
     update: { buildRequest: (id, data) => ({ method: 'put', url: `${api}/promotions/${encodeURIComponent(id)}`, data }) },
     setStatus: { buildRequest: (id, isActive) => ({ method: 'put', url: `${api}/promotions/${encodeURIComponent(id)}/status`, data: { isActive } }) },
@@ -155,15 +211,61 @@ export const apiContracts = Object.freeze({
       }),
     },
     createDemo: {
-      buildRequest: ({ customer, appointment, items }) => ({
+      buildRequest: ({ customer, appointment, items, promotionId, promotionServiceId }) => ({
         method: 'post',
         url: `${api}/reservations`,
-        data: { customer, appointment, items: items.map(({ id }) => ({ id: String(id) })) },
+        data: {
+          customer,
+          appointment,
+          items: items.map(({ id }) => ({
+            id: String(id),
+            ...(promotionId && String(id) === String(promotionServiceId) ? { promotionId } : {}),
+          })),
+        },
       }),
     },
     getById: { buildRequest: (id) => ({ method: 'get', url: `${api}/reservations/${encodeURIComponent(id)}` }) },
     getAll: { buildRequest: () => ({ method: 'get', url: `${api}/reservations` }) },
-    getByCustomerEmail: { buildRequest: (email) => ({ method: 'get', url: `${api}/reservations`, params: { email } }) },
+    getByCustomerEmail: { buildRequest: () => ({ method: 'get', url: `${api}/reservations/mine` }) },
     updateStatus: { buildRequest: (id, status) => ({ method: 'put', url: `${api}/reservations/${encodeURIComponent(id)}/status`, data: { status } }) },
+  },
+  users: {
+    getAll: { buildRequest: () => ({ method: 'get', url: `${api}/admin/users` }), mapResponse: adminUserList },
+    getById: { buildRequest: (id) => ({ method: 'get', url: `${api}/admin/users/${encodeURIComponent(id)}` }), mapResponse: adminUser },
+    create: {
+      buildRequest: (data) => ({ method: 'post', url: `${api}/admin/users`, data: backendUser(data) }),
+      mapResponse: adminUser,
+    },
+    update: {
+      buildRequest: (id, data) => ({ method: 'put', url: `${api}/admin/users/${encodeURIComponent(id)}`, data: backendUser(data) }),
+      mapResponse: adminUser,
+    },
+    setStatus: {
+      buildRequest: (id, isActive) => ({
+        method: 'put',
+        url: `${api}/admin/users/${encodeURIComponent(id)}/status`,
+        data: { isActive },
+      }),
+      mapResponse: adminUser,
+    },
+    delete: {
+      buildRequest: (id) => ({ method: 'delete', url: `${api}/admin/users/${encodeURIComponent(id)}` }),
+      mapResponse: (data) => data === null,
+    },
+  },
+  operations: {
+    getAll: { buildRequest: () => ({ method: 'get', url: `${api}/reservations` }), mapResponse: operations },
+    getById: {
+      buildRequest: (id) => ({ method: 'get', url: `${api}/reservations/${encodeURIComponent(id)}` }),
+      mapResponse: operation,
+    },
+    updateStatus: {
+      buildRequest: (id, status) => ({
+        method: 'put',
+        url: `${api}/reservations/${encodeURIComponent(id)}/status`,
+        data: { status },
+      }),
+      mapResponse: operation,
+    },
   },
 })
