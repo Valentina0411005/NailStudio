@@ -40,12 +40,13 @@ const initialValues = {
 export function CheckoutPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const promotionId = searchParams.get('promotionId') || ''
-  const promotionServiceId = searchParams.get('serviceId') || ''
   const flowEnabled = apiConfig.dataSource === 'rest'
   const {
     items, addItem, subtotal, discount, clearCart, isCartReady, persistenceError,
   } = useCart()
+  const selectedOfferItem = items.find((item) => item.promotionId)
+  const promotionId = searchParams.get('promotionId') || selectedOfferItem?.promotionId || ''
+  const promotionServiceId = searchParams.get('serviceId') || selectedOfferItem?.id || ''
   const [offerState, setOfferState] = useState({ key: '', promotion: null, service: null, error: null })
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})

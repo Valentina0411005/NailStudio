@@ -1,10 +1,11 @@
 import { createElement, Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { useCart } from '../../src/hooks/useCart.js'
 import { ServiceSelectionButton } from '../../src/components/ServiceSelectionButton.jsx'
+import { PromotionCard } from '../../src/components/PromotionCard.jsx'
 import { StoreHeader } from '../../src/components/StoreHeader.jsx'
 import { authRepository } from '../../src/services/authRepository.js'
 
@@ -13,6 +14,13 @@ const serviceFixture = {
   name: 'Manicure',
   price: 18000,
   durationMinutes: 45,
+}
+
+const promotionFixture = {
+  id: 'spring-offer',
+  name: 'Oferta de primavera',
+  status: 'Activa',
+  serviceDiscounts: { manicure: 20 },
 }
 
 function CartHarness() {
@@ -38,6 +46,16 @@ function ReservationSelectionHarness() {
     createElement(StoreHeader),
     createElement(ServiceSelectionButton, { service: serviceFixture }),
   )
+}
+
+function LocationOutput() {
+  const location = useLocation()
+  return createElement('output', { id: 'current-location' }, `${location.pathname}${location.search}`)
+}
+
+function CartPromotionOutput() {
+  const { items } = useCart()
+  return createElement('output', { id: 'cart-promotion' }, items[0]?.promotionId || '')
 }
 
 describe('cart interactions', () => {
@@ -96,6 +114,46 @@ describe('cart interactions', () => {
     flushSync(() => container.querySelector('.header-cart-button').click())
     expect(container.querySelector('[role="dialog"] h2').textContent).toBe('Mis reservas (1)')
     expect(container.textContent).toContain('Ver reservas')
+  })
+
+  it('adds promotional services without navigating away and keeps the offer for checkout', async () => {
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/offers'] },
+        createElement(
+          CartProvider,
+          null,
+          createElement(
+            Fragment,
+            null,
+            createElement(StoreHeader),
+            createElement(LocationOutput),
+            createElement(CartPromotionOutput),
+            createElement(PromotionCard, {
+              promotion: promotionFixture,
+              services: [serviceFixture],
+            }),
+          ),
+        ),
+      ))
+    })
+
+    flushSync(() => {
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent.includes('Agregar al carro'))
+        .click()
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flushSync(() => {})
+
+    expect(container.querySelector('#current-location').textContent).toBe('/offers')
+    expect(container.querySelector('.header-cart-button .cart-count').textContent).toBe('1')
+    expect(container.querySelector('#cart-promotion').textContent).toBe('spring-offer')
+    expect(container.textContent).toContain('Ya está en el carro')
+    flushSync(() => container.querySelector('.header-cart-button').click())
+    const checkoutLink = container.querySelector('.cart-modal-actions a[href^="/checkout"]')
+    expect(checkoutLink.getAttribute('href')).toBe('/checkout?promotionId=spring-offer&serviceId=manicure')
   })
 
   it('shows the signed-in customer name in the store header after the session changes', async () => {

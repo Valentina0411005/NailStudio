@@ -1,8 +1,8 @@
 import { createRestServiceRepository } from '../../src/repositories/restServiceRepository.js'
 import { createApiConfig } from '../../src/services/apiConfig.js'
 import { apiContracts } from '../../src/services/apiContracts.js'
-import { getAuthToken } from '../../src/services/authToken.js'
-import { normalizeHttpError } from '../../src/services/httpClient.js'
+import { getAuthToken, setAuthToken } from '../../src/services/authToken.js'
+import { httpClient, normalizeHttpError } from '../../src/services/httpClient.js'
 import { selectRepository } from '../../src/services/repositoryProvider.js'
 
 describe('REST integration preparation', () => {
@@ -158,6 +158,38 @@ describe('REST integration preparation', () => {
     })
     expect(createApiConfig({ VITE_DATA_SOURCE: 'rest', VITE_API_BASE_URL: 'https://api.example.test' })
       .withCredentials).toBeTrue()
+  })
+
+  it('retries cart requests with the HttpOnly cookie when a bearer token is rejected', async () => {
+    const originalAdapter = httpClient.defaults.adapter
+    const requests = []
+    setAuthToken('expired-token')
+    httpClient.defaults.adapter = async (config) => {
+      requests.push({
+        authorization: config.headers.get('Authorization'),
+        withCredentials: config.withCredentials,
+      })
+      if (requests.length === 1) {
+        return Promise.reject({
+          config,
+          response: { status: 401, data: {}, headers: {}, config },
+        })
+      }
+      return { status: 200, data: [], headers: {}, config }
+    }
+
+    try {
+      const response = await httpClient.get('/api/v1/cart')
+      expect(response.data).toEqual([])
+      expect(requests.length).toBe(2)
+      expect(requests[0].authorization).toBe('Bearer expired-token')
+      expect(requests[1].authorization).toBeUndefined()
+      expect(requests[1].withCredentials).toBeTrue()
+      expect(getAuthToken()).toBeNull()
+    } finally {
+      httpClient.defaults.adapter = originalAdapter
+      setAuthToken(null)
+    }
   })
 
   it('queries appointment availability for the selected date and services', () => {

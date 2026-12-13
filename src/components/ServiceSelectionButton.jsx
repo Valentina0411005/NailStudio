@@ -1,9 +1,7 @@
-import { useNavigate } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
 import { Button } from './ui/Button.jsx'
 
 export function ServiceSelectionButton({ service, promotion = null }) {
-  const navigate = useNavigate()
   const { items, addItem, removeItem } = useCart()
   const isSelected = items.some((item) => item.id === service.id)
 
@@ -16,10 +14,7 @@ export function ServiceSelectionButton({ service, promotion = null }) {
           removeItem(service.id)
           return
         }
-        addItem(service)
-        if (promotion) {
-          navigate(`/cart?promotionId=${encodeURIComponent(promotion.id)}&serviceId=${encodeURIComponent(service.id)}`)
-        }
+        addItem(promotion ? { ...service, promotionId: promotion.id } : service)
       }}
     >
       {isSelected ? 'Quitar de la reserva' : promotion ? 'Agregar al carro' : 'Reservar'}

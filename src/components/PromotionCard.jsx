@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
 import { Card } from './ui/Card.jsx'
@@ -6,7 +5,6 @@ import { StatusBadge } from './ui/StatusBadge.jsx'
 import { Button } from './ui/Button.jsx'
 
 export function PromotionCard({ promotion, promotions: promotionOptions, services = [] }) {
-  const navigate = useNavigate()
   const { items, addItem } = useCart()
   const promotions = promotionOptions || [promotion]
   const offeredServices = services.flatMap((service) => {
@@ -54,8 +52,7 @@ export function PromotionCard({ promotion, promotions: promotionOptions, service
                       className="w-100"
                       disabled={isInCart}
                       onClick={() => {
-                        addItem(service)
-                        navigate(`/cart?promotionId=${encodeURIComponent(servicePromotion.id)}&serviceId=${encodeURIComponent(service.id)}`)
+                        addItem({ ...service, promotionId: servicePromotion.id })
                       }}
                     >
                       {isInCart ? 'Ya está en el carro' : 'Agregar al carro'}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
 import { authRepository } from '../services/authRepository.js'
 import { Button } from './ui/Button.jsx'
@@ -17,12 +17,20 @@ const navigationItems = [
 ]
 
 export function StoreHeader() {
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDialog, setActiveDialog] = useState(null)
   const [session, setSession] = useState({ user: null, isLoading: true, error: null })
   const sessionRequestRef = useRef(0)
   const { items, removeItem, subtotal, discount, total } = useCart()
   const cartCount = items.length
+  const selectedOfferItem = items.find((item) => item.promotionId)
+  const offerSearch = selectedOfferItem
+    ? `?${new URLSearchParams({
+      promotionId: selectedOfferItem.promotionId,
+      serviceId: String(selectedOfferItem.id),
+    }).toString()}`
+    : location.search
   const closeDialog = () => setActiveDialog(null)
 
   useEffect(() => {
@@ -174,10 +182,10 @@ export function StoreHeader() {
               <div><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
             </dl>
             <div className="cart-modal-actions">
-              <Link className="btn btn-outline-brand studio-button" onClick={closeDialog} to="/cart">
+              <Link className="btn btn-outline-brand studio-button" onClick={closeDialog} to={`/cart${offerSearch}`}>
                 Ver reservas
               </Link>
-              <Link className="btn btn-brand studio-button" onClick={closeDialog} to="/checkout">
+              <Link className="btn btn-brand studio-button" onClick={closeDialog} to={`/checkout${offerSearch}`}>
                 Continuar
               </Link>
             </div>
