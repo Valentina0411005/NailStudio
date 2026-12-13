@@ -32,49 +32,6 @@ export function StoreHomePage() {
         </div>
       </section>
 
-      <section className="content-section home-testimonials-section">
-        <div className="content-container">
-          <SectionTitle
-            align="center"
-            eyebrow="Lo que queremos transmitir"
-            title="Palabras que inspiran"
-          />
-          <div className="row g-3">
-            {demoTestimonials.map((testimonial, index) => (
-              <div className="col-md-4" key={`${testimonial.service}-${index}`}>
-                <Card className="testimonial-card h-100">
-                  <span className="testimonial-stars" aria-label="Cinco estrellas">★★★★★</span>
-                  <blockquote>{testimonial.quote}</blockquote>
-                  <p>{testimonial.author}</p>
-                  <span>{testimonial.service}</span>
-                </Card>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="content-section home-benefits-section">
-        <div className="content-container">
-          <SectionTitle
-            eyebrow="Nuestra forma de cuidar"
-            title="Una experiencia que se siente"
-            description="Queremos que cada visita se sienta cercana y especial."
-          />
-          <div className="row g-3">
-            {businessBenefits.map((benefit, index) => (
-              <div className="col-md-4" key={benefit.title}>
-                <Card className="benefit-card h-100">
-                  <span className="benefit-mark">0{index + 1}</span>
-                  <h3>{benefit.title}</h3>
-                  <p>{benefit.description}</p>
-                </Card>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="content-section home-gallery-section">
         <div className="content-container">
           <SectionTitle
@@ -119,6 +76,49 @@ export function StoreHomePage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="content-section home-benefits-section">
+        <div className="content-container">
+          <SectionTitle
+            eyebrow="Nuestra forma de cuidar"
+            title="Una experiencia que se siente"
+            description="Queremos que cada visita se sienta cercana y especial."
+          />
+          <div className="row g-3">
+            {businessBenefits.map((benefit, index) => (
+              <div className="col-md-4" key={benefit.title}>
+                <Card className="benefit-card h-100">
+                  <span className="benefit-mark">0{index + 1}</span>
+                  <h3>{benefit.title}</h3>
+                  <p>{benefit.description}</p>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="content-section home-testimonials-section">
+        <div className="content-container">
+          <SectionTitle
+            align="center"
+            eyebrow="Lo que queremos transmitir"
+            title="Palabras que inspiran"
+          />
+          <div className="row g-3">
+            {demoTestimonials.map((testimonial, index) => (
+              <div className="col-md-4" key={`${testimonial.service}-${index}`}>
+                <Card className="testimonial-card h-100">
+                  <span className="testimonial-stars" aria-label="Cinco estrellas">★★★★★</span>
+                  <blockquote>{testimonial.quote}</blockquote>
+                  <p>{testimonial.author}</p>
+                  <span>{testimonial.service}</span>
+                </Card>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>

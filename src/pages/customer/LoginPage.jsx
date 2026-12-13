@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
@@ -10,8 +10,25 @@ import { validateLogin } from '../../utils/customerValidation.js'
 
 const initialValues = { email: '', password: '' }
 
+function getPostLoginDestination(from) {
+  if (
+    typeof from?.pathname !== 'string'
+    || !from.pathname.startsWith('/')
+    || from.pathname.startsWith('//')
+  ) {
+    return '/account/profile'
+  }
+
+  return {
+    pathname: from.pathname,
+    search: from.search || '',
+    hash: from.hash || '',
+  }
+}
+
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
@@ -44,7 +61,9 @@ export function LoginPage() {
       setValues((current) => ({ ...current, password: '' }))
       setIsSubmitting(false)
     }
-    if (authenticated) navigate('/account/profile')
+    if (authenticated) {
+      navigate(getPostLoginDestination(location.state?.from), { replace: true })
+    }
   }
 
   const handleGoogleCredential = useCallback(async (response) => {
@@ -52,13 +71,13 @@ export function LoginPage() {
     setIsGoogleSubmitting(true)
     try {
       await authRepository.continueWithGoogle(response)
-      navigate('/account/profile')
+      navigate(getPostLoginDestination(location.state?.from), { replace: true })
     } catch (error) {
       setFeedback({ variant: 'danger', message: error.message })
     } finally {
       setIsGoogleSubmitting(false)
     }
-  }, [navigate])
+  }, [location.state, navigate])
 
   return (
     <div className="content-container store-page-content account-page">
@@ -68,6 +87,11 @@ export function LoginPage() {
         description="Ingresa a tu cuenta de NailStudio."
       />
       <section className="account-form-card">
+        {location.state?.from && (
+          <Alert className="reservation-login-alert" variant="info">
+            Inicia sesión para continuar con tu reserva.
+          </Alert>
+        )}
         <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
           <FormField
             autoComplete="off"
@@ -104,8 +128,12 @@ export function LoginPage() {
         />
         <nav className="account-form-links" aria-label="Opciones de cuenta">
           <Link to="/account/recovery">¿Olvidaste tu contraseña?</Link>
-          <Link to="/account/register">Crea tu cuenta</Link>
-          <Link to="/account/profile">Ver perfil y reservas</Link>
+          <Link
+            to="/account/register"
+            state={location.state?.from ? { from: location.state.from } : undefined}
+          >
+            Crea tu cuenta
+          </Link>
         </nav>
       </section>
     </div>

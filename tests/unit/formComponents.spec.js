@@ -1,8 +1,9 @@
 import { createElement, Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { Modal } from '../../src/components/ui/Modal.jsx'
+import { ServiceSelectionButton } from '../../src/components/ServiceSelectionButton.jsx'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePage.jsx'
 import { StoreHomePage } from '../../src/pages/store/StoreHomePage.jsx'
@@ -32,6 +33,20 @@ function CheckoutHarness() {
     }, 'Agregar servicio'),
     createElement('output', { id: 'checkout-cart-count' }, String(items.length)),
     createElement(AppRoutes),
+  )
+}
+
+function ReservationButtonHarness() {
+  const { items } = useCart()
+  const location = useLocation()
+  return createElement(
+    Fragment,
+    null,
+    createElement(ServiceSelectionButton, {
+      service: { id: 'reserve-test', name: 'Manicure', price: 18000, durationMinutes: 45 },
+    }),
+    createElement('output', { id: 'reservation-route' }, location.pathname),
+    createElement('output', { id: 'reservation-count' }, String(items.length)),
   )
 }
 
@@ -102,12 +117,72 @@ describe('form and modal components', () => {
     expect(container.querySelector('.home-offers-section')).toBeNull()
     expect(container.querySelector('.home-blog-section')).toBeNull()
     expect(container.querySelector('.home-intro')).toBeNull()
+    expect([...container.querySelectorAll('.content-section')].map((section) => (
+      [...section.classList].find((className) => className.startsWith('home-'))
+    ))).toEqual([
+      'home-gallery-section',
+      'home-categories-section',
+      'home-benefits-section',
+      'home-testimonials-section',
+    ])
+  })
+
+  it('requires a customer session before adding a service to reservations', async () => {
+    await authRepository.logout()
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/services'] },
+        createElement(CartProvider, null, createElement(ReservationButtonHarness)),
+      ))
+    })
+
+    flushSync(() => container.querySelector('button').click())
+    await flushAsyncUpdates()
+    await flushAsyncUpdates()
+
+    expect(container.querySelector('#reservation-route').textContent).toBe('/account/login')
+    expect(container.querySelector('#reservation-count').textContent).toBe('0')
+  })
+
+  it('redirects unauthenticated checkout visits to login', async () => {
+    await authRepository.logout()
+    expect(await authRepository.getSession()).toBeNull()
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/checkout'] },
+        createElement(CartProvider, null, createElement(CheckoutHarness)),
+      ))
+    })
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    flushSync(() => {})
+
+    expect(container.querySelector('#checkout-first-name')).toBeNull()
+    expect(container.textContent).not.toContain('Datos para continuar')
+  })
+
+  it('does not show customer profile or reservations to a guest', async () => {
+    await authRepository.logout()
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/account/profile'] },
+        createElement(CartProvider, null, createElement(AppRoutes)),
+      ))
+    })
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    flushSync(() => {})
+
+    expect(container.querySelector('.customer-profile-card')).toBeNull()
+    expect(container.textContent).not.toContain('Historial de reservas')
   })
 
   it('shows Google sign-in and asks for its client ID before opening the account picker', async () => {
     flushSync(() => {
       root.render(createElement(MemoryRouter, null, createElement(LoginPage)))
     })
+    expect(container.textContent).not.toContain('Ver perfil y reservas')
 
     const googleButton = [...container.querySelectorAll('button')]
       .find((button) => button.textContent.trim() === 'Ingresar con Google')
@@ -222,7 +297,11 @@ describe('form and modal components', () => {
     })
     await authRepository.login({ email: 'cliente-perfil@example.com', password: 'password-demo' })
     flushSync(() => {
-      root.render(createElement(MemoryRouter, null, createElement(CustomerProfilePage)))
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(CartProvider, null, createElement(CustomerProfilePage)),
+      ))
     })
     await flushAsyncUpdates()
     await flushAsyncUpdates()
@@ -264,6 +343,14 @@ describe('form and modal components', () => {
   })
 
   it('validates checkout and creates only an in-memory request for valid input', async () => {
+    await authRepository.register({
+      firstName: 'Cliente',
+      lastName: 'Checkout',
+      email: 'cliente-checkout@example.com',
+      phone: '+56 9 1234 5678',
+      password: 'password-demo',
+    })
+    await authRepository.login({ email: 'cliente-checkout@example.com', password: 'password-demo' })
     const createReservation = spyOn(reservationRepository, 'createDemo').and.callThrough()
     flushSync(() => {
       root.render(
@@ -274,6 +361,8 @@ describe('form and modal components', () => {
         ),
       )
     })
+    await flushAsyncUpdates()
+    await flushAsyncUpdates()
     flushSync(() => container.querySelector('#seed-checkout-cart').click())
     submitForm()
     expect(container.textContent).toContain('Ingresa tu nombre.')

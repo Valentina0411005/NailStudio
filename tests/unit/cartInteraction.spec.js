@@ -6,6 +6,7 @@ import { CartProvider } from '../../src/contexts/CartContext.jsx'
 import { useCart } from '../../src/hooks/useCart.js'
 import { ServiceSelectionButton } from '../../src/components/ServiceSelectionButton.jsx'
 import { StoreHeader } from '../../src/components/StoreHeader.jsx'
+import { authRepository } from '../../src/services/authRepository.js'
 
 const serviceFixture = {
   id: 'manicure',
@@ -52,10 +53,16 @@ describe('cart interactions', () => {
     })
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    await authRepository.logout()
     flushSync(() => root.unmount())
     container.remove()
   })
+
+  async function flushAsyncUpdates() {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flushSync(() => {})
+  }
 
   it('adds unique items, applies the demo discount, and recalculates after removal', () => {
     flushSync(() => {
@@ -76,7 +83,15 @@ describe('cart interactions', () => {
     expect(container.querySelector('#cart-total').textContent).toBe('16200')
   })
 
-  it('uses reservation language for service selection and the header action', () => {
+  it('uses reservation language for service selection and the header action', async () => {
+    await authRepository.register({
+      firstName: 'Cliente',
+      lastName: 'Reservas',
+      email: 'cliente-reservas@example.com',
+      phone: '+56 9 1234 5678',
+      password: 'password-demo',
+    })
+    await authRepository.login({ email: 'cliente-reservas@example.com', password: 'password-demo' })
     flushSync(() => {
       root.render(createElement(
         MemoryRouter,
@@ -90,6 +105,7 @@ describe('cart interactions', () => {
       .find((button) => button.textContent.includes('Reservar'))
     expect(reserveButton).not.toBeNull()
     flushSync(() => reserveButton.click())
+    await flushAsyncUpdates()
     expect(container.textContent).toContain('Quitar de la reserva')
 
     flushSync(() => container.querySelector('.header-cart-button').click())

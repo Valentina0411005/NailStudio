@@ -61,15 +61,15 @@ export function StoreFooter() {
               </li>
             ))}
           </ul>
-          <div className="footer-social-links" aria-label="Redes sociales">
-            {siteConfig.socialLinks.length > 0
-              ? siteConfig.socialLinks.map((link) => (
+          {siteConfig.socialLinks.length > 0 && (
+            <div className="footer-social-links" aria-label="Redes sociales">
+              {siteConfig.socialLinks.map((link) => (
                   <a href={link.href} key={link.label} rel="noreferrer" target="_blank">
                     {link.label}
                   </a>
-                ))
-              : <span>Redes sociales: enlaces por configurar</span>}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <div className="footer-bottom">

@@ -26,11 +26,19 @@
   line-height: 1.65;
 }
 
+.account-form-card .reservation-login-alert {
+  border-color: #e0bfc4;
+  background: var(--color-rose-soft);
+  color: var(--color-rose-deep);
+}
+
 .account-form-links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.6rem 1.3rem;
   font-size: 0.82rem;
+  text-align: center;
 }
 
 .google-auth-divider {

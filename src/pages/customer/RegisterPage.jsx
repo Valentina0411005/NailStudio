@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Alert } from '../../components/ui/Alert.jsx'
 import { Form } from '../../components/ui/Form.jsx'
@@ -20,6 +20,7 @@ const initialValues = {
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
@@ -52,7 +53,7 @@ export function RegisterPage() {
       })
       setFeedback({
         variant: 'success',
-        message: 'Cuenta creada correctamente.',
+        message: 'Cuenta creada correctamente. Inicia sesión para continuar con tu reserva.',
       })
     } catch (error) {
       setFeedback({ variant: 'danger', message: error.message })
@@ -183,7 +184,14 @@ export function RegisterPage() {
           {feedback && (
             <Alert variant={feedback.variant}>
               {feedback.message}
-              {feedback.variant === 'success' && <> <Link to="/account/login">Ir a iniciar sesión</Link></>}
+              {feedback.variant === 'success' && (
+                <> <Link
+                  to="/account/login"
+                  state={location.state?.from ? { from: location.state.from } : undefined}
+                >
+                  Ir a iniciar sesión
+                </Link></>
+              )}
             </Alert>
           )}
           <button className="btn btn-brand studio-button" disabled={isSubmitting || isGoogleSubmitting} type="submit">

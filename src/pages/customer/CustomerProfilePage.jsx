@@ -6,6 +6,7 @@ import { LoadingState } from '../../components/LoadingState.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { Card } from '../../components/ui/Card.jsx'
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx'
+import { useCart } from '../../hooks/useCart.js'
 import { authRepository } from '../../services/authRepository.js'
 import { customerRepository } from '../../services/customerRepository.js'
 import { reservationRepository } from '../../services/reservationRepository.js'
@@ -21,6 +22,7 @@ function formatDate(value) {
 
 export function CustomerProfilePage() {
   const navigate = useNavigate()
+  const { clearCart } = useCart()
   const [profile, setProfile] = useState(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [sessionReservations, setSessionReservations] = useState([])
@@ -56,6 +58,7 @@ export function CustomerProfilePage() {
   async function logout() {
     try {
       await authRepository.logout()
+      clearCart()
       navigate('/account/login')
     } catch (error) {
       setState({ kind: 'error', error })

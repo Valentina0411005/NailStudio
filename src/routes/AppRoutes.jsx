@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { AdminLayout } from '../layouts/AdminLayout.jsx'
 import { PublicLayout } from '../layouts/PublicLayout.jsx'
+import { RequireCustomerSession } from '../components/RequireCustomerSession.jsx'
 import { AdminHomePage } from '../pages/admin/AdminHomePage.jsx'
 import { AdminServicesPage } from '../pages/admin/AdminServicesPage.jsx'
 import { AdminServiceDetailPage } from '../pages/admin/AdminServiceDetailPage.jsx'
@@ -36,7 +37,7 @@ import { NotFoundPage } from '../pages/NotFoundPage.jsx'
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<PublicLayout />}>
+      <Route path="/" element={<PublicLayout />}>
         <Route index element={<StoreHomePage />} />
         <Route path="services" element={<ServiceCatalogPage />} />
         <Route path="services/:serviceId" element={<ServiceDetailPage />} />
@@ -50,11 +51,11 @@ export function AppRoutes() {
         <Route path="account/login" element={<LoginPage />} />
         <Route path="account/register" element={<RegisterPage />} />
         <Route path="account/recovery" element={<PasswordRecoveryPage />} />
-        <Route path="account/profile" element={<CustomerProfilePage />} />
-        <Route path="cart" element={<CartPage />} />
-        <Route path="checkout" element={<CheckoutPage />} />
-        <Route path="checkout/success/:reservationId" element={<CheckoutSuccessPage />} />
-        <Route path="checkout/failure" element={<CheckoutFailurePage />} />
+        <Route path="account/profile" element={<RequireCustomerSession><CustomerProfilePage /></RequireCustomerSession>} />
+        <Route path="cart" element={<RequireCustomerSession><CartPage /></RequireCustomerSession>} />
+        <Route path="/checkout" element={<RequireCustomerSession><CheckoutPage /></RequireCustomerSession>} />
+        <Route path="checkout/success/:reservationId" element={<RequireCustomerSession><CheckoutSuccessPage /></RequireCustomerSession>} />
+        <Route path="checkout/failure" element={<RequireCustomerSession><CheckoutFailurePage /></RequireCustomerSession>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/admin" element={<AdminLayout />}>
