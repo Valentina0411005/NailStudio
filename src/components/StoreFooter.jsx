@@ -22,7 +22,7 @@ export function StoreFooter() {
           </Link>
           <p>{siteConfig.description}</p>
           <p className="footer-demo-note">
-            Foto de pedicure: <a href="https://unsplash.com/photos/aBUCQtLcMDQ" rel="noreferrer" target="_blank">Konstantin Shmatov / Unsplash</a>.
+            Fotografías de servicios cortesía de <a href="https://hellonails.com/servicios/" rel="noreferrer" target="_blank">Hello Nails</a>.
           </p>
         </div>
 

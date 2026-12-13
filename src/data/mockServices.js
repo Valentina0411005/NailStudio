@@ -1,7 +1,12 @@
-import heroManicureImage from '../assets/hero-manicure.jpg'
-import manicureDetailImage from '../assets/manicure-detail.jpg'
-import pedicureImage from '../assets/pedicure-feet.jpg'
-import nailCareImage from '../assets/nail-care.jpg'
+import manicureTraditionalImage from '../assets/hello-nails/ManiTrad-v4.webp'
+import manicureSemiImage from '../assets/hello-nails/ManiSemi-v4.webp'
+import acrylicNailsImage from '../assets/hello-nails/UnasAcrilicas-v5.webp'
+import gelNailsImage from '../assets/hello-nails/UnasGel-v5.webp'
+import softGelImage from '../assets/hello-nails/SoftGel-v4.webp'
+import pedicureTraditionalImage from '../assets/hello-nails/PediTrad-v2.webp'
+import pedicureSemiImage from '../assets/hello-nails/PediSemi-v4.webp'
+import pedicureSpaImage from '../assets/hello-nails/Pedicura-Estilo-2.webp'
+import nailArtImage from '../assets/hello-nails/NailArt-v4.webp'
 import { createService } from '../models/service.js'
 
 const manicureFeatures = ['Preparación de uñas', 'Hidratación de manos', 'Acabado personalizado']
@@ -16,7 +21,7 @@ export const mockServices = [
     durationMinutes: 45,
     price: 18000,
     stock: 10,
-    image: manicureDetailImage,
+    image: manicureTraditionalImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: manicureFeatures,
@@ -29,7 +34,7 @@ export const mockServices = [
     durationMinutes: 75,
     price: 26000,
     stock: 10,
-    image: heroManicureImage,
+    image: manicureSemiImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: ['Preparación de cutículas', 'Esmaltado permanente', 'Hidratación final'],
@@ -42,7 +47,7 @@ export const mockServices = [
     durationMinutes: 120,
     price: 38000,
     stock: 10,
-    image: nailCareImage,
+    image: acrylicNailsImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: ['Extensión de uñas', 'Elección de forma', 'Esmaltado de color'],
@@ -55,7 +60,7 @@ export const mockServices = [
     durationMinutes: 120,
     price: 36000,
     stock: 10,
-    image: manicureDetailImage,
+    image: softGelImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: ['Extensión en polygel', 'Forma a elección', 'Esmaltado de color'],
@@ -68,7 +73,7 @@ export const mockServices = [
     durationMinutes: 90,
     price: 28000,
     stock: 10,
-    image: manicureDetailImage,
+    image: gelNailsImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: ['Refuerzo de uña natural', 'Nivelación', 'Esmaltado de color'],
@@ -81,7 +86,7 @@ export const mockServices = [
     durationMinutes: 40,
     price: 12000,
     stock: 10,
-    image: nailCareImage,
+    image: nailArtImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: ['Diseño personalizado', 'Detalles a elección', 'Aplicación en uñas seleccionadas'],
@@ -94,7 +99,7 @@ export const mockServices = [
     durationMinutes: 90,
     price: 30000,
     stock: 10,
-    image: heroManicureImage,
+    image: manicureSemiImage,
     categoryId: 'manicure',
     categoryName: 'Manicure',
     features: ['Preparación detallada', 'Limpieza de cutícula', 'Esmaltado de precisión'],
@@ -107,7 +112,7 @@ export const mockServices = [
     durationMinutes: 75,
     price: 28000,
     stock: 10,
-    image: pedicureImage,
+    image: pedicureSemiImage,
     categoryId: 'pedicure',
     categoryName: 'Pedicure',
     features: pedicureFeatures,
@@ -120,7 +125,7 @@ export const mockServices = [
     durationMinutes: 90,
     price: 34000,
     stock: 10,
-    image: pedicureImage,
+    image: pedicureSpaImage,
     categoryId: 'pedicure',
     categoryName: 'Pedicure',
     features: ['Exfoliación', 'Hidratación', 'Cuidado de uñas'],
@@ -133,7 +138,7 @@ export const mockServices = [
     durationMinutes: 60,
     price: 22000,
     stock: 10,
-    image: pedicureImage,
+    image: pedicureTraditionalImage,
     categoryId: 'pedicure',
     categoryName: 'Pedicure',
     features: ['Limpieza y limado', 'Cuidado de uñas', 'Esmaltado clásico'],
@@ -146,7 +151,7 @@ export const mockServices = [
     durationMinutes: 30,
     price: 9000,
     stock: 10,
-    image: manicureDetailImage,
+    image: gelNailsImage,
     categoryId: 'adicionales',
     categoryName: 'Servicios adicionales',
     features: ['Retiro controlado', 'Limpieza de residuos', 'Preparación de la uña'],
@@ -159,7 +164,7 @@ export const mockServices = [
     durationMinutes: 30,
     price: 7000,
     stock: 10,
-    image: nailCareImage,
+    image: acrylicNailsImage,
     categoryId: 'adicionales',
     categoryName: 'Servicios adicionales',
     features: ['Evaluación de la uña', 'Reparación localizada', 'Terminación uniforme'],

@@ -1,7 +1,7 @@
-import galleryManicure from '../assets/hero-manicure.jpg'
-import galleryPolish from '../assets/manicure-detail.jpg'
-import galleryCare from '../assets/nail-care.jpg'
-import galleryPedicure from '../assets/pedicure-feet.jpg'
+import galleryManicure from '../assets/hello-nails/ManiTrad-v4.webp'
+import galleryPolish from '../assets/hello-nails/ManiSemi-v4.webp'
+import galleryCare from '../assets/hello-nails/Esterilizacion_HelloNails-v2.webp'
+import galleryPedicure from '../assets/hello-nails/PediTrad-v2.webp'
 
 export const galleryItems = [
   { title: 'Manicure de precisión', image: galleryManicure },

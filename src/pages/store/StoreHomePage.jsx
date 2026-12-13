@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import heroImage from '../../assets/hero-manicure.jpg'
+import heroImage from '../../assets/hello-nails/ManiTrad-v4.webp'
 import { ErrorState } from '../../components/ErrorState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { Card } from '../../components/ui/Card.jsx'

@@ -1,5 +1,5 @@
-import manicureImage from '../assets/manicure-detail.jpg'
-import nailCareImage from '../assets/nail-care.jpg'
+import manicureImage from '../assets/hello-nails/ManiTrad-v4.webp'
+import nailCareImage from '../assets/hello-nails/ManiSemi-v4.webp'
 
 export const mockArticles = [
   {
