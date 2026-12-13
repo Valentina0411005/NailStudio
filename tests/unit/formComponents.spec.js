@@ -179,8 +179,7 @@ describe('form and modal components', () => {
     flushSync(() => container.querySelector('.promotion-service-card button').click())
     await flushAsyncUpdates()
     expect(container.querySelector('#offer-cart-count').textContent).toBe('1')
-    expect(container.querySelector('#offer-path').textContent)
-      .toMatch(/^\/cart\?promotionId=special-manicure&serviceId=(reparacion-unas|kapping-gel|manicure-rusa|nail-art|unas-polygel)$/)
+    expect(container.querySelector('.promotion-service-card button').disabled).toBeTrue()
   })
 
   it('explains when there are no active promotions', async () => {
@@ -250,8 +249,8 @@ describe('form and modal components', () => {
     flushSync(() => container.querySelector('.service-product-actions button').click())
     await flushAsyncUpdates()
     expect(container.querySelector('#offer-cart-count').textContent).toBe('1')
-    expect(container.querySelector('#offer-path').textContent)
-      .toBe('/cart?promotionId=special-manicure&serviceId=kapping-gel')
+    expect(container.querySelector('.service-product-actions button').textContent)
+      .toContain('Quitar de la reserva')
   })
 
   it('offers email and password sign-in without a Google option', () => {
