@@ -40,6 +40,9 @@ jobs:
         env:
           VITE_BASE_PATH: /NailStudio/
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_DATA_SOURCE: rest
+          VITE_API_BASE_URL: https://backendnailstudio.onrender.com/api/v1
+          VITE_API_WITH_CREDENTIALS: 'true'
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
