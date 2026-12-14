@@ -81,7 +81,7 @@ function mapReservation(reservation) {
   if (!reservation) return null
   return {
     ...reservation,
-    paymentMethod: reservation.paymentMethod || 'flow',
+    paymentMethod: reservation.paymentMethod || 'mercadopago',
   }
 }
 
@@ -174,23 +174,38 @@ function customerRegistrationRequest(customer) {
   }
 }
 
-function mapFlowCheckoutResponse(data) {
-  const reservationId = typeof data?.id === 'string'
-    ? data.id.trim()
-    : Number.isSafeInteger(data?.id) ? String(data.id) : ''
-  if (typeof data?.checkoutUrl !== 'string' || !reservationId) {
+function mapMercadoPagoCheckoutResponse(data) {
+  const rawReservationId = data?.id ?? data?.reservationId
+  const reservationId = typeof rawReservationId === 'string'
+    ? rawReservationId.trim()
+    : Number.isSafeInteger(rawReservationId) ? String(rawReservationId) : ''
+  const rawCheckoutUrl = data?.checkoutUrl || data?.init_point || data?.initPoint
+  if (typeof rawCheckoutUrl !== 'string' || !reservationId) {
     throw new Error('El servidor no devolvió los datos de pago requeridos.')
   }
 
   let checkoutUrl
   try {
-    checkoutUrl = new URL(data.checkoutUrl)
+    checkoutUrl = new URL(rawCheckoutUrl)
   } catch {
-    throw new Error('El servidor devolvió una URL de pago de Flow no válida.')
+    throw new Error('El servidor devolvió una URL de pago de Mercado Pago no válida.')
   }
-  const isFlowHost = checkoutUrl.hostname === 'flow.cl' || checkoutUrl.hostname.endsWith('.flow.cl')
-  if (checkoutUrl.protocol !== 'https:' || !isFlowHost) {
-    throw new Error('El servidor devolvió una URL de pago de Flow no válida.')
+  const mercadoPagoDomains = [
+    'mercadopago.cl',
+    'mercadopago.com',
+    'mercadopago.com.ar',
+    'mercadopago.com.br',
+    'mercadopago.com.mx',
+    'mercadopago.com.co',
+    'mercadopago.com.pe',
+    'mercadopago.com.uy',
+    'mercadopago.com.ve',
+  ]
+  const isMercadoPagoHost = mercadoPagoDomains.some(
+    (domain) => checkoutUrl.hostname === domain || checkoutUrl.hostname.endsWith(`.${domain}`),
+  )
+  if (checkoutUrl.protocol !== 'https:' || !isMercadoPagoHost) {
+    throw new Error('El servidor devolvió una URL de pago de Mercado Pago no válida.')
   }
 
   return { checkoutUrl: checkoutUrl.href, reservationId }
@@ -311,7 +326,7 @@ export const apiContracts = Object.freeze({
   }),
   reservations: Object.freeze({
     createDemo: () => {
-      throw new Error('En el backend las reservas se crean al iniciar el pago con Flow.')
+      throw new Error('En el backend las reservas se crean al iniciar el pago con Mercado Pago.')
     },
     getById: (id) => ({
       method: 'GET',
@@ -354,7 +369,7 @@ export const apiContracts = Object.freeze({
           })),
         },
       }),
-      mapResponse: mapFlowCheckoutResponse,
+      mapResponse: mapMercadoPagoCheckoutResponse,
     }),
     getPaymentStatus: (reservationId) => ({
       method: 'GET',

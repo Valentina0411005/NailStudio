@@ -25,7 +25,7 @@ El layout público incluye navegación adaptable y páginas de tienda en `/servi
 
 El frontend se integra con [Javy25/backendNailStudio](https://github.com/Javy25/backendNailStudio), que usa Spring Boot, Java 21 y MySQL. Para trabajar localmente:
 
-1. Configura y ejecuta el backend siguiendo sus instrucciones, incluyendo MySQL, la clave JWT y las credenciales de Flow/correo que necesites.
+1. Configura y ejecuta el backend siguiendo sus instrucciones, incluyendo MySQL, la clave JWT y las credenciales de Mercado Pago/correo que necesites.
 2. Copia `.env.example` a `.env.local` y configura:
 
    ```env
@@ -36,9 +36,9 @@ El frontend se integra con [Javy25/backendNailStudio](https://github.com/Javy25/
 
 3. Ejecuta `npm run dev` y abre `http://localhost:5173`.
 
-El modo REST conecta catálogo, categorías, registro/sesión, recuperación de contraseña, carrito autenticado, contacto, promociones, agenda de reservas y el checkout de Flow. La cookie de sesión se envía con credenciales; no almacenes tokens ni secretos del backend en el frontend. El modo predeterminado sigue siendo `memory` para permitir ejecutar el diseño sin servidor.
+El modo REST conecta catálogo, categorías, registro/sesión, recuperación de contraseña, carrito autenticado, contacto, promociones, agenda de reservas y el checkout de Mercado Pago Checkout Pro. El backend debe crear la preferencia de pago y devolver la URL de Checkout Pro (`checkoutUrl` o `init_point`) junto con el identificador de la reserva. Configura las URLs de retorno y notificaciones/webhooks para actualizar el estado de pago desde el backend. La cookie de sesión se envía con credenciales; no almacenes tokens ni secretos del backend en el frontend. El modo predeterminado sigue siendo `memory` para permitir ejecutar el diseño sin servidor.
 
-El backend no implementa autenticación con Google, reseñas ni artículos; esas funciones no se simulan como persistentes en modo REST. Tampoco mantiene cupos de inventario por servicio: valida horarios de atención y duración para evitar reservas superpuestas. Las credenciales de Flow, correo y base de datos se configuran solo en el backend.
+El backend no implementa autenticación con Google, reseñas ni artículos; esas funciones no se simulan como persistentes en modo REST. Tampoco mantiene cupos de inventario por servicio: valida horarios de atención y duración para evitar reservas superpuestas. Las credenciales de Mercado Pago, correo y base de datos se configuran solo en el backend.
 
 Las URLs de redes sociales se pueden configurar con `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL` y `VITE_TIKTOK_URL`.
 

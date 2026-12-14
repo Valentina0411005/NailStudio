@@ -114,7 +114,7 @@ describe('REST integration preparation', () => {
     expect(await repository.getAll()).toEqual(['service'])
   })
 
-  it('creates a Flow checkout for the selected services and validates its redirect URL', () => {
+  it('creates a Mercado Pago checkout for the selected services and validates its redirect URL', () => {
     const checkoutRequest = apiContracts.payments.createCheckout.buildRequest({
       customer: { email: 'cliente@example.com' },
       appointment: { date: '2026-12-20', time: '10:00' },
@@ -132,14 +132,18 @@ describe('REST integration preparation', () => {
       }),
     }))
     expect(apiContracts.payments.createCheckout.mapResponse({
-      checkoutUrl: 'https://sandbox.flow.cl/app/web/pay.php?token=demo',
-      id: 123,
+      init_point: 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=demo',
+      reservationId: 123,
     })).toEqual({
-      checkoutUrl: 'https://sandbox.flow.cl/app/web/pay.php?token=demo',
+      checkoutUrl: 'https://www.mercadopago.cl/checkout/v1/redirect?pref_id=demo',
       reservationId: '123',
     })
     expect(() => apiContracts.payments.createCheckout.mapResponse({
       checkoutUrl: 'https://example.com/fake-payment',
+      id: 'NS-DEMO-0001',
+    })).toThrowError(/URL de pago/)
+    expect(() => apiContracts.payments.createCheckout.mapResponse({
+      checkoutUrl: 'http://www.mercadopago.com/checkout',
       id: 'NS-DEMO-0001',
     })).toThrowError(/URL de pago/)
   })

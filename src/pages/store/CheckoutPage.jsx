@@ -41,7 +41,7 @@ export function CheckoutPage() {
   const { items, checkoutItems, subtotal, discount, total, clearCart } = useCart()
   const [values, setValues] = useState({
     ...initialValues,
-    ...(apiConfig.dataSource === 'rest' ? { paymentMethod: 'flow' } : {}),
+    ...(apiConfig.dataSource === 'rest' ? { paymentMethod: 'mercadopago' } : {}),
   })
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -350,16 +350,16 @@ export function CheckoutPage() {
                       </>
                     )}
                     {isRestSource && (
-                      <label htmlFor="payment-flow">
+                      <label htmlFor="payment-mercadopago-rest">
                         <input
-                          checked={values.paymentMethod === 'flow'}
-                          id="payment-flow"
+                          checked={values.paymentMethod === 'mercadopago'}
+                          id="payment-mercadopago-rest"
                           name="paymentMethod"
                           onChange={handleChange}
                           type="radio"
-                          value="flow"
+                          value="mercadopago"
                         />
-                        <span>Pago en línea seguro con Flow</span>
+                        <span>Pago en línea seguro con Mercado Pago</span>
                       </label>
                     )}
                   </div>
@@ -369,7 +369,7 @@ export function CheckoutPage() {
                 <button className="btn btn-brand studio-button" disabled={isSubmitting || availabilityIsLoading} type="submit">
                   {isSubmitting
                     ? isRestSource || values.paymentMethod === 'mercadopago' ? 'Conectando con el pago...' : 'Preparando solicitud...'
-                    : isRestSource ? 'Continuar a Flow'
+                    : isRestSource ? 'Continuar a Mercado Pago'
                       : values.paymentMethod === 'mercadopago' ? 'Continuar a Mercado Pago' : 'Crear solicitud'}
                 </button>
               </Form>
