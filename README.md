@@ -62,13 +62,21 @@ El repositorio en memoria es el adaptador usado por defecto. Selecciona la fuent
 
 El inicio con Google se muestra solo en modo memoria. El backend actual no ofrece autenticación con Google; por eso la opción no aparece en modo REST.
 
-## Publicar en GitHub Pages
+## Publicar en Vercel
 
-El workflow `.github/workflows/deploy-pages.yml` compila y publica el sitio en GitHub Pages después de cada push a `main`. En GitHub, abre **Settings → Pages** y selecciona **GitHub Actions** como fuente de despliegue. La configuración de Vite usa `/NailStudio/` como base y `public/404.html` conserva las rutas de React Router al abrirlas directamente.
+El dominio principal de la tienda es `https://nailstudio-tienda.vercel.app`. El proyecto se construye con Vite (`npm run build`) y publica la carpeta `dist`; Vercel puede desplegarlo automáticamente al recibir cambios en la rama conectada.
 
-Configura `VITE_GOOGLE_CLIENT_ID` en **Settings → Secrets and variables → Actions → Variables** del repositorio; es un identificador público, no agregues el secreto OAuth. Tras el primer despliegue, autoriza `https://valentina0411005.github.io` como origen JavaScript en Google Cloud y agrega las cuentas que probarán el acceso a la lista de usuarios de prueba. El `.env.local` de desarrollo no se sube ni se usa en Actions.
+En **Vercel → Project Settings → Environment Variables**, configura para Production:
 
-Cuando el workflow termine correctamente, la página estará disponible en `https://valentina0411005.github.io/NailStudio/`. Los siguientes pushes a `main` actualizarán el sitio.
+```env
+VITE_DATA_SOURCE=rest
+VITE_API_BASE_URL=https://backendnailstudio.onrender.com/api/v1
+VITE_API_WITH_CREDENTIALS=true
+```
+
+Estas variables no son secretos. Las credenciales de base de datos, Flow, JWT y correo pertenecen únicamente al backend y nunca deben agregarse a Vercel ni al frontend. El dominio de Vercel está permitido por CORS en el backend. Las rutas de React Router, como `/account/profile` y `/admin`, se sirven desde la aplicación.
+
+Los workflows `.github/workflows/deploy-pages.yml` y `.github/workflows/main.yml` son despliegues heredados de GitHub Pages y no publican en el dominio de Vercel. El despliegue de producción se administra desde la integración de Vercel.
 
 La lista de entidades, operaciones y decisiones que deben acordarse con backend está en [API & Service Communication Contracts](./.github/modernize/assessment/engines/facts/api-service-contracts.md). El backend debe exponer una API estable para el frontend; el navegador no debe conocer direcciones internas de microservicios.
 
