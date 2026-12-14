@@ -1,4 +1,4 @@
-const featuredServiceIds = [
+const preferredServiceOrder = [
   'kapping-gel',
   'nail-art',
   'unas-polygel',
@@ -7,13 +7,19 @@ const featuredServiceIds = [
 ]
 const supportedDiscounts = new Set([5, 15, 20])
 
-export function buildFeaturedOffers(services, promotions) {
+export function buildFeaturedOffers(services, promotions, today = new Date().toISOString().slice(0, 10)) {
   const servicesById = new Map(services.map((service) => [service.id, service]))
   const promotionByServiceId = new Map()
+  const currentPromotions = promotions
+    .filter((promotion) =>
+      promotion.status?.toLowerCase() === 'activa'
+      && promotion.startDate <= today
+      && promotion.endDate >= today)
+    .sort((first, second) => first.id.localeCompare(second.id))
 
-  promotions.forEach((promotion) => {
+  currentPromotions.forEach((promotion) => {
     Object.entries(promotion.serviceDiscounts || {}).forEach(([serviceId, rawDiscount]) => {
-      if (!featuredServiceIds.includes(serviceId)) return
+      if (!servicesById.has(serviceId)) return
 
       const discountPercent = Number(rawDiscount)
       if (!supportedDiscounts.has(discountPercent)) {
@@ -28,19 +34,23 @@ export function buildFeaturedOffers(services, promotions) {
     })
   })
 
-  return featuredServiceIds.map((serviceId) => {
-    const service = servicesById.get(serviceId)
-    if (!service) throw new Error(`No se encontró el servicio ${serviceId} en el catálogo.`)
+  const orderedServices = [...services].sort((first, second) => {
+    const firstIndex = preferredServiceOrder.indexOf(first.id)
+    const secondIndex = preferredServiceOrder.indexOf(second.id)
+    return (firstIndex < 0 ? preferredServiceOrder.length : firstIndex)
+      - (secondIndex < 0 ? preferredServiceOrder.length : secondIndex)
+  })
 
-    const offer = promotionByServiceId.get(serviceId)
-    if (!offer) throw new Error(`No hay una promoción activa para ${service.name}.`)
+  return orderedServices.flatMap((service) => {
+    const offer = promotionByServiceId.get(service.id)
+    if (!offer) return []
     if (!Number.isInteger(service.price) || service.price <= 0) {
       throw new Error(`El precio de ${service.name} no es válido.`)
     }
 
-    return {
+    return [{
       id: `${offer.promotion.id}-${service.id}`,
-      serviceId,
+      serviceId: service.id,
       promotionId: offer.promotion.id,
       promotionName: offer.promotion.name,
       name: service.name,
@@ -54,6 +64,6 @@ export function buildFeaturedOffers(services, promotions) {
       status: offer.promotion.status,
       startDate: offer.promotion.startDate,
       endDate: offer.promotion.endDate,
-    }
+    }]
   })
 }

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { ErrorState } from '../../components/ErrorState.jsx'
+import { EmptyState } from '../../components/EmptyState.jsx'
 import { LoadingState } from '../../components/LoadingState.jsx'
 import { PromotionCard } from '../../components/PromotionCard.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
@@ -27,6 +28,14 @@ export function OffersPage() {
       />
       {isLoading && <LoadingState label="Cargando promociones..." />}
       {error && <ErrorState error={error} />}
+      {offers?.length === 0 && (
+        <EmptyState
+          title="Sin ofertas por ahora"
+          message="Vuelve pronto para descubrir nuevas promociones."
+          linkTo="/services"
+          linkLabel="Explorar servicios"
+        />
+      )}
       {offers && (
         <div className="row g-4 offers-grid">
           {offers.map((offer) => (
