@@ -2,9 +2,11 @@ import { createElement, Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { MemoryRouter, useLocation } from 'react-router-dom'
+import { BlogPage } from '../../src/pages/store/BlogPage.jsx'
 import { Modal } from '../../src/components/ui/Modal.jsx'
 import { ServiceSelectionButton } from '../../src/components/ServiceSelectionButton.jsx'
 import { CartProvider } from '../../src/contexts/CartContext.jsx'
+import { AuthSessionProvider } from '../../src/contexts/AuthSessionProvider.jsx'
 import { CustomerProfilePage } from '../../src/pages/customer/CustomerProfilePage.jsx'
 import { StoreHomePage } from '../../src/pages/store/StoreHomePage.jsx'
 import { AppRoutes } from '../../src/routes/AppRoutes.jsx'
@@ -12,6 +14,8 @@ import { LoginPage } from '../../src/pages/customer/LoginPage.jsx'
 import { RegisterPage } from '../../src/pages/customer/RegisterPage.jsx'
 import { GoogleAuthButton } from '../../src/components/GoogleAuthButton.jsx'
 import { ContactPage } from '../../src/pages/store/ContactPage.jsx'
+import { StoreHeader } from '../../src/components/StoreHeader.jsx'
+import { PromotionCard } from '../../src/components/PromotionCard.jsx'
 import { ServiceReviews } from '../../src/components/ServiceReviews.jsx'
 import { adminOperationRepository } from '../../src/services/adminOperationRepository.js'
 import { authRepository } from '../../src/services/authRepository.js'
@@ -37,6 +41,24 @@ function CheckoutHarness() {
     createElement('output', { id: 'checkout-cart-count' }, String(items.length)),
     createElement(AppRoutes),
   )
+}
+
+function OfferCartHarness({ promotion }) {
+  const { items, appliedPromotion, checkoutItems, discount } = useCart()
+  return createElement(
+    Fragment,
+    null,
+    createElement(PromotionCard, { promotion }),
+    createElement('output', { id: 'offer-cart-count' }, String(items.length)),
+    createElement('output', { id: 'offer-promotion-id' }, appliedPromotion?.promotionId || 'none'),
+    createElement('output', { id: 'offer-checkout-promotion-id' }, checkoutItems[0]?.promotionId || 'none'),
+    createElement('output', { id: 'offer-cart-discount' }, String(discount)),
+  )
+}
+
+function LocationProbe() {
+  const location = useLocation()
+  return createElement('output', { id: 'current-location' }, location.pathname)
 }
 
 function ReservationButtonHarness() {
@@ -130,6 +152,17 @@ describe('form and modal components', () => {
     ])
   })
 
+  it('renders the local blog articles when the REST API has no articles endpoint', async () => {
+    flushSync(() => {
+      root.render(createElement(MemoryRouter, null, createElement(BlogPage)))
+    })
+    await flushAsyncUpdates()
+
+    expect(container.textContent).toContain('Una rutina sencilla para cuidar tus uñas en casa')
+    expect(container.textContent).toContain('Cómo elegir el esmaltado ideal para tu próxima visita')
+    expect(container.textContent).not.toContain('Contrato REST pendiente')
+  })
+
   it('requires a customer session before adding a service to reservations', async () => {
     await authRepository.logout()
     flushSync(() => {
@@ -179,6 +212,32 @@ describe('form and modal components', () => {
 
     expect(container.querySelector('.customer-profile-card')).toBeNull()
     expect(container.textContent).not.toContain('Historial de reservas')
+  })
+
+  it('does not request customer reservations for an administrator profile', async () => {
+    spyOn(authRepository, 'getSession').and.returnValue(Promise.resolve({
+      id: 'admin-profile-test',
+      fullName: 'Administradora',
+      email: 'admin@example.com',
+      phone: '+56 9 1234 5678',
+      role: 'administrator',
+    }))
+    const reservationLookup = spyOn(reservationRepository, 'getByCustomerEmail')
+      .and.returnValue(Promise.resolve([]))
+
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        { initialEntries: ['/account/profile'] },
+        createElement(CartProvider, null, createElement(CustomerProfilePage)),
+      ))
+    })
+    await flushAsyncUpdates()
+
+    expect(reservationLookup).not.toHaveBeenCalled()
+    expect(container.textContent).toContain('Administradora')
+    expect(container.querySelector('a[href="/admin"]')).not.toBeNull()
+    expect(container.textContent).not.toContain('No se pudieron cargar los datos')
   })
 
   it('shows Google sign-in and asks for its client ID before opening the account picker', async () => {
@@ -244,9 +303,14 @@ describe('form and modal components', () => {
     expect(onCredential).toHaveBeenCalledOnceWith(response)
   })
 
-  it('registers a temporary account, logs into it, and clears both password fields', async () => {
+  it('registers and signs into a temporary account automatically', async () => {
     flushSync(() => {
-      root.render(createElement(MemoryRouter, null, createElement(RegisterPage)))
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(RegisterPage),
+        createElement(LocationProbe),
+      ))
     })
     setFieldValue('#register-first-name', 'Cliente')
     setFieldValue('#register-last-name', 'Ejemplo')
@@ -260,34 +324,108 @@ describe('form and modal components', () => {
     submitForm()
     await flushAsyncUpdates()
 
-    expect(container.textContent).toContain('Cuenta creada correctamente.')
-    expect(container.querySelector('#register-password').value).toBe('')
-    expect(container.querySelector('#register-confirm-password').value).toBe('')
-    expect(await authRepository.getSession()).toBeNull()
-
-    flushSync(() => root.render(createElement(
-      MemoryRouter,
-      { key: 'temporary-account-flow' },
-      createElement(LoginPage),
-    )))
-    setFieldValue('#login-email', 'nobody@example.com')
-    setFieldValue('#login-password', 'password-demo')
-    submitForm()
-    await flushAsyncUpdates()
-    expect(container.textContent).toContain('Correo o contraseña incorrectos.')
-    expect(container.querySelector('#login-password').value).toBe('')
-
-    setFieldValue('#login-email', 'cliente-registro@example.com')
-    setFieldValue('#login-password', 'password-demo')
-    submitForm()
-    await flushAsyncUpdates()
-
     expect(await authRepository.getSession()).toEqual(jasmine.objectContaining({
       email: 'cliente-registro@example.com',
       role: 'customer',
     }))
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    flushSync(() => {})
+    expect(container.querySelector('#current-location').textContent).toBe('/account/profile')
+    expect(container.querySelector('#register-password').value).toBe('')
+    expect(container.querySelector('#register-confirm-password').value).toBe('')
     await authRepository.logout()
-    expect(await authRepository.getSession()).toBeNull()
+  })
+
+  it('updates the store header to the customer name immediately after login', async () => {
+    const email = `cliente-header-${Date.now()}@example.com`
+    await authRepository.register({
+      firstName: 'Ana',
+      lastName: 'Ejemplo',
+      email,
+      phone: '+56 9 1234 5678',
+      password: 'password-demo',
+    })
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(
+          CartProvider,
+          null,
+          createElement(
+            AuthSessionProvider,
+            null,
+            createElement(Fragment, null, createElement(StoreHeader), createElement(LoginPage)),
+          ),
+        ),
+      ))
+    })
+    await flushAsyncUpdates()
+    setFieldValue('#login-email', email)
+    setFieldValue('#login-password', 'password-demo')
+    submitForm()
+    await flushAsyncUpdates()
+
+    expect(container.querySelector('.header-account-link').textContent.trim()).toBe('Hola, Ana')
+    expect(container.querySelector('.header-login-button')).toBeNull()
+    expect(await authRepository.getSession()).toEqual(jasmine.objectContaining({
+      email,
+      role: 'customer',
+    }))
+  })
+
+  it('adds an offered service and applies its configured discount in the cart', async () => {
+    const email = `cliente-oferta-${Date.now()}@example.com`
+    await authRepository.register({
+      firstName: 'Cliente',
+      lastName: 'Oferta',
+      email,
+      phone: '+56 9 1234 5678',
+      password: 'password-demo',
+    })
+    await authRepository.login({
+      email,
+      password: 'password-demo',
+    })
+    const promotion = {
+      serviceId: 'kapping-gel',
+      promotionId: 'momento-manicure',
+      promotionName: 'Kapping gel',
+      name: 'Kapping gel',
+      description: 'Refuerzo de la uña natural con una capa de gel.',
+      originalPrice: 28000,
+      promotionalPrice: 23800,
+      discountPercent: 15,
+      durationMinutes: 90,
+      status: 'Activa',
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
+    }
+
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(
+          CartProvider,
+          null,
+          createElement(OfferCartHarness, { promotion }),
+        ),
+      ))
+    })
+    flushSync(() => {
+      [...container.querySelectorAll('button')]
+        .find((button) => button.textContent.trim() === 'Agregar al carro')
+        .click()
+    })
+    await flushAsyncUpdates()
+
+    expect(container.querySelector('#offer-cart-count').textContent).toBe('1')
+    expect(container.querySelector('#offer-promotion-id').textContent).toBe('momento-manicure')
+    expect(container.querySelector('#offer-checkout-promotion-id').textContent).toBe('momento-manicure')
+    expect(container.querySelector('#offer-cart-discount').textContent).toBe('4200')
+    expect(container.textContent).not.toContain('Ver servicio')
+    expect(container.textContent).toContain('Quitar del carro')
   })
 
   it('shows the temporary account on the customer profile and supports demo logout', async () => {
@@ -386,6 +524,7 @@ describe('form and modal components', () => {
     })
     expect(container.textContent).toContain('referencia contact-test')
     expect(container.querySelector('#contact-name').value).toBe('')
+    expect(container.querySelector('a[href="mailto:nailsstudio426@gmail.com"]')).not.toBeNull()
   })
 
   it('validates checkout and creates only an in-memory request for valid input', async () => {

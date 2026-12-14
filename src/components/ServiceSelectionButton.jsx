@@ -6,14 +6,25 @@ import { useCart } from '../hooks/useCart.js'
 import { Alert } from './ui/Alert.jsx'
 import { Button } from './ui/Button.jsx'
 
-export function ServiceSelectionButton({ service }) {
+export function ServiceSelectionButton({ service, promotion = null }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { items, addItem, removeItem, refreshRemoteCart } = useCart()
+  const { items, addItem, removeItem, refreshRemoteCart, setAppliedPromotion } = useCart()
   const [isCheckingSession, setIsCheckingSession] = useState(false)
   const [error, setError] = useState(null)
   const isSelected = items.some((item) => item.id === service.id)
   const isOutOfStock = Number.isInteger(service.stock) && service.stock === 0
+
+  function applyPromotion() {
+    if (!promotion) return
+    setAppliedPromotion({
+      promotionId: promotion.promotionId,
+      promotionName: promotion.promotionName || promotion.name,
+      serviceId: service.id,
+      serviceName: service.name,
+      discountPercent: promotion.discountPercent,
+    })
+  }
 
   async function handleClick() {
     if (isSelected) {
@@ -41,9 +52,13 @@ export function ServiceSelectionButton({ service }) {
 
       if (apiConfig.dataSource === 'rest') {
         const remoteItems = await refreshRemoteCart()
-        if (remoteItems.some((item) => item.id === service.id)) return
+        if (remoteItems.some((item) => item.id === service.id)) {
+          applyPromotion()
+          return
+        }
       }
       await addItem(service)
+      applyPromotion()
     } catch (sessionError) {
       setError(sessionError)
     } finally {
@@ -62,10 +77,10 @@ export function ServiceSelectionButton({ service }) {
         {isCheckingSession
           ? 'Verificando sesión…'
           : isSelected
-            ? 'Quitar de la reserva'
+            ? 'Quitar del carro'
             : isOutOfStock
               ? 'Sin cupos'
-              : 'Reservar'}
+              : 'Agregar al carro'}
       </Button>
       {error && <Alert variant="danger">{error.message}</Alert>}
     </>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../hooks/useCart.js'
+import { useAuthSession } from '../hooks/useAuthSession.js'
 import { Button } from './ui/Button.jsx'
 import { Modal } from './ui/Modal.jsx'
 import { formatCurrency } from '../utils/formatCurrency.js'
@@ -19,6 +20,12 @@ export function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDialog, setActiveDialog] = useState(null)
   const { items, removeItem, subtotal, discount, total } = useCart()
+  const authSession = useAuthSession()
+  const user = authSession?.user
+  const accountName = user?.firstName
+    || user?.fullName?.trim().split(/\s+/)[0]
+    || user?.email
+    || 'Mi perfil'
   const cartCount = items.length
   const closeDialog = () => setActiveDialog(null)
 
@@ -36,13 +43,34 @@ export function StoreHeader() {
 
   const renderActions = () => (
     <div className="store-header-actions">
-      <Link
-        className="btn btn-outline-brand studio-button header-login-button"
-        onClick={() => setMenuOpen(false)}
-        to="/account/login"
-      >
-        Iniciar sesión
-      </Link>
+      {authSession?.status === 'loading' && (
+        <span aria-live="polite" className="header-session-status">Verificando sesión...</span>
+      )}
+      {authSession?.status === 'error' && (
+        <span className="header-session-status" role="status" title={authSession.error.message}>
+          No se pudo verificar la sesión.
+        </span>
+      )}
+      {authSession?.status !== 'loading' && (
+        user ? (
+          <Link
+            aria-label={`Ir al perfil de ${accountName}`}
+            className="btn btn-outline-brand studio-button header-account-link"
+            onClick={() => setMenuOpen(false)}
+            to="/account/profile"
+          >
+            Hola, {accountName}
+          </Link>
+        ) : (
+          <Link
+            className="btn btn-outline-brand studio-button header-login-button"
+            onClick={() => setMenuOpen(false)}
+            to="/account/login"
+          >
+            Iniciar sesión
+          </Link>
+        )
+      )}
       <Button
         className="header-cart-button"
         variant="soft-brand"

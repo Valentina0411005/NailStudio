@@ -8,6 +8,8 @@ import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
 import { apiConfig } from '../../services/apiConfig.js'
 import { registrationCommunes, registrationRegion, validateRegistration } from '../../utils/customerValidation.js'
+import { getPostLoginDestination } from '../../utils/postLoginDestination.js'
+import { useAuthSession } from '../../hooks/useAuthSession.js'
 
 const initialValues = {
   firstName: '',
@@ -25,6 +27,7 @@ const initialValues = {
 export function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const authSession = useAuthSession()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
@@ -48,6 +51,7 @@ export function RegisterPage() {
     }
 
     setIsSubmitting(true)
+    let registrationCompleted = false
     try {
       await authRepository.register({
         firstName: values.firstName,
@@ -61,12 +65,17 @@ export function RegisterPage() {
           commune: values.commune,
         } : {}),
       })
-      setFeedback({
-        variant: 'success',
-        message: 'Cuenta creada correctamente. Inicia sesión para continuar con tu reserva.',
-      })
+      registrationCompleted = true
+      const user = await authRepository.login({ email: values.email, password: values.password })
+      authSession?.setUser(user)
+      navigate(getPostLoginDestination(location.state?.from), { replace: true })
     } catch (error) {
-      setFeedback({ variant: 'danger', message: error.message })
+      setFeedback({
+        variant: registrationCompleted ? 'warning' : 'danger',
+        message: registrationCompleted
+          ? `La cuenta se creó, pero no se pudo iniciar sesión automáticamente. ${error.message}`
+          : error.message,
+      })
     } finally {
       setValues((current) => ({ ...current, password: '', confirmPassword: '' }))
       setIsSubmitting(false)
@@ -242,7 +251,7 @@ export function RegisterPage() {
           {feedback && (
             <Alert variant={feedback.variant}>
               {feedback.message}
-              {feedback.variant === 'success' && (
+              {feedback.variant === 'warning' && (
                 <> <Link
                   to="/account/login"
                   state={location.state?.from ? { from: location.state.from } : undefined}

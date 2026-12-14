@@ -6,7 +6,9 @@ import { AdminRoleProvider } from '../../src/contexts/AdminRoleContext.jsx'
 import { AdminPromotionsPage } from '../../src/pages/admin/AdminPromotionsPage.jsx'
 import { AdminServicesPage } from '../../src/pages/admin/AdminServicesPage.jsx'
 import { AdminUsersPage } from '../../src/pages/admin/AdminUsersPage.jsx'
+import { AdminContactMessagesPage } from '../../src/pages/admin/AdminContactMessagesPage.jsx'
 import { adminUserRepository } from '../../src/services/adminUserRepository.js'
+import { contactRepository } from '../../src/services/contactRepository.js'
 import { promotionRepository } from '../../src/services/promotionRepository.js'
 
 describe('administrative CRUD pages', () => {
@@ -114,7 +116,7 @@ describe('administrative CRUD pages', () => {
     await waitForData()
 
     const promotionRow = [...container.querySelectorAll('tr')]
-      .find((row) => row.textContent.includes('Momento manicure'))
+      .find((row) => row.textContent.includes('Kapping gel'))
     expect(promotionRow).toBeTruthy()
     flushSync(() => [...promotionRow.querySelectorAll('button')]
       .find((button) => button.textContent.trim() === 'Eliminar').click())
@@ -123,5 +125,44 @@ describe('administrative CRUD pages', () => {
     clickButton('Confirmar eliminación')
     await waitForData()
     expect(deleteSpy).toHaveBeenCalledOnceWith('momento-manicure')
+  })
+
+  it('displays and filters messages submitted from the contact form', async () => {
+    spyOn(contactRepository, 'getSubmissions').and.returnValue(Promise.resolve([
+      {
+        id: '42',
+        name: 'Ana Pérez',
+        email: 'ana@example.com',
+        phone: '+56 9 1234 5678',
+        subject: 'Consulta por servicios',
+        message: 'Quisiera conocer los horarios disponibles.',
+        submittedAt: '2026-12-13T10:30:00',
+      },
+      {
+        id: '43',
+        name: 'Camila Soto',
+        email: 'camila@example.com',
+        phone: '+56 9 1111 2222',
+        subject: 'Otra consulta',
+        message: 'Necesito más información.',
+        submittedAt: '2026-12-14T10:30:00',
+      },
+    ]))
+    flushSync(() => {
+      root.render(createElement(
+        MemoryRouter,
+        null,
+        createElement(AdminContactMessagesPage),
+      ))
+    })
+    await waitForData()
+
+    expect(container.textContent).toContain('Mensajes de contacto')
+    expect(container.textContent).toContain('Quisiera conocer los horarios disponibles.')
+    expect(container.querySelectorAll('.admin-contact-message').length).toBe(2)
+    setFieldValue('#contact-message-search', 'Ana')
+    expect(container.querySelectorAll('.admin-contact-message').length).toBe(1)
+    expect(container.textContent).toContain('ana@example.com')
+    expect(container.textContent).not.toContain('camila@example.com')
   })
 })

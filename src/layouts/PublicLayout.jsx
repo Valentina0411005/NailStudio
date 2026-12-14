@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { StoreFooter } from '../components/StoreFooter.jsx'
 import { StoreHeader } from '../components/StoreHeader.jsx'
+import { AuthSessionProvider } from '../contexts/AuthSessionProvider.jsx'
 
 export function PublicLayout() {
   const location = useLocation()
@@ -19,12 +20,14 @@ export function PublicLayout() {
   }, [location.hash, location.pathname])
 
   return (
-    <div className="page-shell">
-      <StoreHeader />
-      <main>
-        <Outlet />
-      </main>
-      <StoreFooter />
-    </div>
+    <AuthSessionProvider>
+      <div className="page-shell">
+        <StoreHeader />
+        <main>
+          <Outlet />
+        </main>
+        <StoreFooter />
+      </div>
+    </AuthSessionProvider>
   )
 }

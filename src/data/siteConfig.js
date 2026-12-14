@@ -2,7 +2,7 @@ export const siteConfig = {
   name: 'NailStudio',
   description: 'Un espacio para regalarte un momento de cuidado y bienestar.',
   contact: {
-    email: 'hola@nailstudio.example',
+    email: 'nailsstudio426@gmail.com',
     phone: '+56 9 0000 0000',
     phoneLink: '+56900000000',
   },

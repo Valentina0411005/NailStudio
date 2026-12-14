@@ -15,6 +15,7 @@ import { AdminPromotionsPage } from '../pages/admin/AdminPromotionsPage.jsx'
 import { AdminPromotionFormPage } from '../pages/admin/AdminPromotionFormPage.jsx'
 import { AdminOperationsPage } from '../pages/admin/AdminOperationsPage.jsx'
 import { AdminOperationDetailPage } from '../pages/admin/AdminOperationDetailPage.jsx'
+import { AdminContactMessagesPage } from '../pages/admin/AdminContactMessagesPage.jsx'
 import { StoreHomePage } from '../pages/store/StoreHomePage.jsx'
 import { ServiceCatalogPage } from '../pages/store/ServiceCatalogPage.jsx'
 import { ServiceCategoriesPage } from '../pages/store/ServiceCategoriesPage.jsx'
@@ -78,6 +79,7 @@ export function AppRoutes() {
         <Route path="promotions/:promotionId/edit" element={<AdminPromotionFormPage />} />
         <Route path="operations" element={<AdminOperationsPage />} />
         <Route path="operations/:operationId" element={<AdminOperationDetailPage />} />
+        <Route path="messages" element={<AdminContactMessagesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

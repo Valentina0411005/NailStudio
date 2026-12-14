@@ -8,28 +8,16 @@ import { GoogleAuthButton } from '../../components/GoogleAuthButton.jsx'
 import { authRepository } from '../../services/authRepository.js'
 import { apiConfig } from '../../services/apiConfig.js'
 import { validateLogin } from '../../utils/customerValidation.js'
+import { getPostLoginDestination } from '../../utils/postLoginDestination.js'
+import { useAuthSession } from '../../hooks/useAuthSession.js'
 
 const initialValues = { email: '', password: '' }
-
-function getPostLoginDestination(from) {
-  if (
-    typeof from?.pathname !== 'string'
-    || !from.pathname.startsWith('/')
-    || from.pathname.startsWith('//')
-  ) {
-    return '/account/profile'
-  }
-
-  return {
-    pathname: from.pathname,
-    search: from.search || '',
-    hash: from.hash || '',
-  }
-}
 
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const authSession = useAuthSession()
+  const setSessionUser = authSession?.setUser
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [feedback, setFeedback] = useState(null)
@@ -54,7 +42,8 @@ export function LoginPage() {
     setIsSubmitting(true)
     let authenticated = false
     try {
-      await authRepository.login(values)
+      const user = await authRepository.login(values)
+      setSessionUser?.(user)
       authenticated = true
     } catch (error) {
       setFeedback({ variant: 'danger', message: error.message })
@@ -71,14 +60,15 @@ export function LoginPage() {
     setFeedback(null)
     setIsGoogleSubmitting(true)
     try {
-      await authRepository.continueWithGoogle(response)
+      const user = await authRepository.continueWithGoogle(response)
+      setSessionUser?.(user)
       navigate(getPostLoginDestination(location.state?.from), { replace: true })
     } catch (error) {
       setFeedback({ variant: 'danger', message: error.message })
     } finally {
       setIsGoogleSubmitting(false)
     }
-  }, [location.state, navigate])
+  }, [location.state, navigate, setSessionUser])
 
   return (
     <div className="content-container store-page-content account-page">

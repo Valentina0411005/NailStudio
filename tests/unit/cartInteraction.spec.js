@@ -83,7 +83,7 @@ describe('cart interactions', () => {
     expect(container.querySelector('#cart-total').textContent).toBe('16200')
   })
 
-  it('uses reservation language for service selection and the header action', async () => {
+  it('uses consistent add-to-cart language for service selection', async () => {
     await authRepository.register({
       firstName: 'Cliente',
       lastName: 'Reservas',
@@ -101,12 +101,12 @@ describe('cart interactions', () => {
     })
 
     expect(container.textContent).toContain('Reservas')
-    const reserveButton = Array.from(container.querySelectorAll('button'))
-      .find((button) => button.textContent.includes('Reservar'))
-    expect(reserveButton).not.toBeNull()
-    flushSync(() => reserveButton.click())
+    const addToCartButton = Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent.includes('Agregar al carro'))
+    expect(addToCartButton).not.toBeNull()
+    flushSync(() => addToCartButton.click())
     await flushAsyncUpdates()
-    expect(container.textContent).toContain('Quitar de la reserva')
+    expect(container.textContent).toContain('Quitar del carro')
 
     flushSync(() => container.querySelector('.header-cart-button').click())
     expect(container.querySelector('[role="dialog"] h2').textContent).toBe('Mis reservas (1)')

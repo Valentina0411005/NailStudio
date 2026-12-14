@@ -5,10 +5,18 @@ import { PromotionCard } from '../../components/PromotionCard.jsx'
 import { StorePageHeading } from '../../components/StorePageHeading.jsx'
 import { useAsyncData } from '../../hooks/useAsyncData.js'
 import { promotionRepository } from '../../services/promotionRepository.js'
+import { serviceRepository } from '../../services/serviceRepository.js'
+import { buildFeaturedOffers } from '../../utils/featuredOffers.js'
 
 export function OffersPage() {
-  const loadPromotions = useCallback(() => promotionRepository.getAll(), [])
-  const { data: promotions, isLoading, error } = useAsyncData(loadPromotions)
+  const loadOffers = useCallback(async () => {
+    const [promotions, services] = await Promise.all([
+      promotionRepository.getAll(),
+      serviceRepository.getAll(),
+    ])
+    return buildFeaturedOffers(services, promotions)
+  }, [])
+  const { data: offers, isLoading, error } = useAsyncData(loadOffers)
 
   return (
     <div className="content-container store-page-content">
@@ -19,11 +27,11 @@ export function OffersPage() {
       />
       {isLoading && <LoadingState label="Cargando promociones..." />}
       {error && <ErrorState error={error} />}
-      {promotions && (
+      {offers && (
         <div className="row g-4 offers-grid">
-          {promotions.map((promotion) => (
-            <div className="col-md-6" key={promotion.id}>
-              <PromotionCard promotion={promotion} />
+          {offers.map((offer) => (
+            <div className="col-md-6" key={offer.id}>
+              <PromotionCard promotion={offer} />
             </div>
           ))}
         </div>

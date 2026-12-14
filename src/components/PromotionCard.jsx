@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
 import { formatCurrency } from '../utils/formatCurrency.js'
 import { Card } from './ui/Card.jsx'
 import { StatusBadge } from './ui/StatusBadge.jsx'
+import { ServiceSelectionButton } from './ServiceSelectionButton.jsx'
 
 export function PromotionCard({ promotion }) {
   return (
@@ -19,16 +19,24 @@ export function PromotionCard({ promotion }) {
         </div>
         <p>{promotion.description}</p>
         <div className="promotion-price-row">
-          <span className="promotion-original-price">{formatCurrency(promotion.originalPrice)}</span>
-          <strong>{formatCurrency(promotion.promotionalPrice)}</strong>
-          <span className="promotion-discount">-{promotion.discountPercent}%</span>
+          <div className="promotion-original-line">
+            <span className="promotion-original-price">{formatCurrency(promotion.originalPrice)}</span>
+            <span className="promotion-discount">-{promotion.discountPercent}%</span>
+          </div>
+          <strong className="promotion-current-price">{formatCurrency(promotion.promotionalPrice)}</strong>
         </div>
         <p className="promotion-dates">
           {promotion.startDate} – {promotion.endDate}
         </p>
-        <Link className="service-detail-link" to="/services">
-          Explorar servicios <span aria-hidden="true">↗</span>
-        </Link>
+        <ServiceSelectionButton
+          promotion={promotion}
+          service={{
+            id: promotion.serviceId,
+            name: promotion.name,
+            price: promotion.originalPrice,
+            durationMinutes: promotion.durationMinutes,
+          }}
+        />
       </div>
     </Card>
   )

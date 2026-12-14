@@ -42,7 +42,9 @@ El backend no implementa autenticación con Google, reseñas ni artículos; esas
 
 Las URLs de redes sociales se pueden configurar con `VITE_INSTAGRAM_URL`, `VITE_FACEBOOK_URL` y `VITE_TIKTOK_URL`.
 
-El panel administrativo incluye dashboard, CRUD de servicios, categorías, usuarios y promociones, además de consultas de reservas/operaciones. En modo REST, los permisos dependen de la sesión y autorización del backend; el modo memoria es solo una demostración. Las fotografías del formulario administrativo se especifican mediante una URL o ruta, no se cargan a un servidor.
+El panel administrativo está disponible en `/admin` e incluye dashboard, CRUD de servicios, categorías, usuarios y promociones, consultas de reservas/operaciones y mensajes recibidos desde el formulario de contacto. En modo REST, el panel verifica la sesión y el rol devuelto por el backend; no compartas credenciales por el chat ni se guardan en el frontend. El dashboard muestra las próximas horas reservadas y las ventas del mes a partir de pagos con estado `Pagado`, usando la fecha de creación de la reserva porque el backend no expone una fecha de pago separada. El modo memoria es solo una demostración. Las fotografías del formulario administrativo se especifican mediante una URL o ruta, no se cargan a un servidor.
+
+Para dar acceso administrativo real, configura el correo de la cuenta en `ADMIN_EMAILS` en el backend antes de iniciar sesión y reinicia el backend. La ruta `/admin` usa la sesión `HttpOnly` existente y el rol que valida el backend; el selector de roles solo aparece en modo memoria.
 
 ## Capas y decisiones de datos
 

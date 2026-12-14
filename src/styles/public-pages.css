@@ -508,16 +508,21 @@
 }
 
 .promotion-price-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.7rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
   margin-block: 1rem 0.3rem;
 }
 
-.promotion-price-row strong {
+.promotion-original-line {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.promotion-price-row .promotion-current-price {
   color: var(--color-rose-deep);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
 }
 
 .promotion-original-price {

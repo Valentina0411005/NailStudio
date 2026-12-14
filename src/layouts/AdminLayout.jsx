@@ -1,7 +1,11 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ADMIN_ROLES } from '../contexts/adminRoles.js'
 import { useAdminRole } from '../hooks/useAdminRole.js'
+import { apiConfig } from '../services/apiConfig.js'
+import { authRepository } from '../services/authRepository.js'
+import { Alert } from '../components/ui/Alert.jsx'
+import { LoadingState } from '../components/LoadingState.jsx'
 
 const navigationItems = [
   { label: 'Resumen', to: '/admin', roles: [ADMIN_ROLES.administrator] },
@@ -10,6 +14,7 @@ const navigationItems = [
   { label: 'Usuarios', to: '/admin/users', roles: [ADMIN_ROLES.administrator] },
   { label: 'Promociones', to: '/admin/promotions', roles: [ADMIN_ROLES.administrator] },
   { label: 'Reservas y operaciones', to: '/admin/operations', roles: [ADMIN_ROLES.administrator, ADMIN_ROLES.seller] },
+  { label: 'Mensajes', to: '/admin/messages', roles: [ADMIN_ROLES.administrator] },
 ]
 
 const roleLabels = {
@@ -57,13 +62,70 @@ export function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [navigationOpen, setNavigationOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
+  const isRestSource = apiConfig.dataSource === 'rest'
+  const [sessionState, setSessionState] = useState({
+    user: null,
+    isLoading: isRestSource,
+    error: null,
+  })
   const allowed = canAccessPath(location.pathname, role)
   const visibleItems = navigationItems.filter((item) => item.roles.includes(role))
 
-  function closeDemoSession() {
-    setRole(ADMIN_ROLES.customer)
+  useEffect(() => {
+    if (!isRestSource) return undefined
+
+    let active = true
+    authRepository.getSession()
+      .then((user) => {
+        if (active) {
+          setSessionState({ user, isLoading: false, error: null })
+          setRole(user?.role || ADMIN_ROLES.customer)
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setSessionState({ user: null, isLoading: false, error })
+          setRole(ADMIN_ROLES.customer)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isRestSource, setRole])
+
+  async function closeSession() {
+    setLogoutError('')
     setNavigationOpen(false)
-    navigate('/account/profile')
+    if (isRestSource) {
+      try {
+        await authRepository.logout()
+        setRole(ADMIN_ROLES.customer)
+        navigate('/account/login', { replace: true })
+      } catch (error) {
+        setLogoutError(error.message)
+      }
+      return
+    }
+
+    setRole(ADMIN_ROLES.customer)
+    navigate('/')
+  }
+
+  if (isRestSource && sessionState.isLoading) {
+    return <LoadingState label="Verificando la sesión administrativa..." />
+  }
+  if (isRestSource && sessionState.error) {
+    return (
+      <main className="content-container store-page-content">
+        <Alert variant="danger">No se pudo verificar la sesión: {sessionState.error.message}</Alert>
+        <Link to="/account/login">Volver a iniciar sesión</Link>
+      </main>
+    )
+  }
+  if (isRestSource && !sessionState.user) {
+    return <Navigate to="/account/login" replace state={{ from: location }} />
   }
 
   return (
@@ -74,24 +136,28 @@ export function AdminLayout() {
           <span className="brand-wordmark">NailStudio</span>
         </Link>
         <div className="admin-header-actions">
-          <label className="admin-role-switcher">
-            <span>Rol</span>
-            <select
-              aria-label="Cambiar rol"
-              value={role}
-              onChange={(event) => {
-                setRole(event.target.value)
-                setNavigationOpen(false)
-              }}
-            >
-              <option value={ADMIN_ROLES.administrator}>Administrador</option>
-              <option value={ADMIN_ROLES.seller}>Vendedor</option>
-              <option value={ADMIN_ROLES.customer}>Cliente</option>
-            </select>
-          </label>
-          <span className="admin-profile-name">{roleLabels[role]}</span>
+          {!isRestSource && (
+            <label className="admin-role-switcher">
+              <span>Rol de demostración</span>
+              <select
+                aria-label="Cambiar rol"
+                value={role}
+                onChange={(event) => {
+                  setRole(event.target.value)
+                  setNavigationOpen(false)
+                }}
+              >
+                <option value={ADMIN_ROLES.administrator}>Administrador</option>
+                <option value={ADMIN_ROLES.seller}>Vendedor</option>
+                <option value={ADMIN_ROLES.customer}>Cliente</option>
+              </select>
+            </label>
+          )}
+          <span className="admin-profile-name">
+            {isRestSource ? sessionState.user.fullName || sessionState.user.email : roleLabels[role]}
+          </span>
           <Link className="admin-store-link" to="/">Volver a la tienda</Link>
-          <button className="admin-logout-button" type="button" onClick={closeDemoSession}>
+          <button className="admin-logout-button" type="button" onClick={closeSession}>
             Cerrar sesión
           </button>
           <button
@@ -134,6 +200,12 @@ export function AdminLayout() {
           </nav>
         </aside>
         <main className="admin-main">
+          {!isRestSource && (
+            <Alert variant="info">
+              Modo demostración: los roles y datos no representan una sesión administrativa real.
+            </Alert>
+          )}
+          {logoutError && <Alert variant="danger">No se pudo cerrar la sesión: {logoutError}</Alert>}
           {allowed ? <Outlet /> : <AccessRestrictedMessage role={role} />}
         </main>
       </div>
